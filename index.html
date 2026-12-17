@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d4d3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حركة سماء الغيث">
+<title>نظام الحركة اليومية لمحطة سماء الغيث</title>
+<link rel="manifest" id="manifestLink">
+<link rel="apple-touch-icon" id="iconApple">
+<link rel="icon" id="iconFav">
+<style>
+:root{--g1:#0d4d3d;--g2:#12795d;--g3:#e8f5f0;--gold:#c9a227;--ink:#152420;--red:#b23a3a;--line:#d7e5df;--bg:#f2f7f5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+.hidden{display:none!important}
+/* ===== Login ===== */
+#loginWrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d4d3d 0%,#12795d 60%,#1a8f6e 100%);z-index:60}
+.loginCard{background:#fff;border-radius:16px;padding:28px 24px;width:min(380px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+.loginCard .lh{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:16px;background:var(--g3)}
+.loginCard h2{color:var(--g1);font-size:19px;margin-bottom:2px}
+.loginCard .sub{color:#5b746b;font-size:12px}
+.field{text-align:right;margin:10px 0}
+.field label{display:block;font-size:13px;color:#40615a;margin-bottom:4px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:#fbfefe}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--g2);border-color:var(--g2)}
+.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;padding:9px 16px;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--g2);color:#fff}
+.btn:active{transform:scale(.98)}
+.btn.big{width:100%;padding:12px;font-size:16px}
+.btn.gray{background:#6b7f78}.btn.red{background:var(--red)}.btn.gold{background:var(--gold);color:#3a2f00}.btn.ghost{background:#e7efec;color:var(--g1)}
+/* ===== Header ===== */
+header.app{background:linear-gradient(90deg,var(--g1),var(--g2));color:#fff;padding:8px 14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hRow .brand{flex:1;min-width:200px}
+.hRow .brand b{font-size:16px;display:block}
+.hRow .brand span{font-size:11px;opacity:.85}
+.avatarBtn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 14px;font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:var(--gold);color:#2c2400;border-color:var(--gold);font-weight:700}
+/* ===== Toolbar ===== */
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.toolbar .tb{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:#f7fbfa;font-family:inherit;font-size:13px;font-weight:600;color:var(--g1);cursor:pointer}
+.toolbar .tb:disabled{opacity:.4;cursor:not-allowed}
+.toolbar .tb.primary{background:var(--g2);color:#fff;border-color:var(--g2)}
+.toolbar .tb.danger{background:#fdf0f0;color:var(--red);border-color:#e5c3c3}
+.toolbar .sep{width:1px;background:var(--line);margin:2px 2px}
+.toolbar .nav2{display:inline-flex;align-items:center;gap:4px;background:#f0f6f4;border:1px solid var(--line);border-radius:8px;padding:3px}
+.toolbar .nav2 button{border:none;background:transparent;font-family:inherit;font-size:15px;cursor:pointer;padding:5px 10px;border-radius:6px;color:var(--g1)}
+.toolbar .nav2 span{min-width:70px;text-align:center;font-size:12px;color:#5b746b}
+/* ===== Layout ===== */
+main{max-width:1080px;margin:0 auto;padding:0 12px 90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card h3{color:var(--g1);font-size:16px;margin-bottom:10px;border-right:4px solid var(--gold);padding-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+table.tbl th{background:var(--g1);color:#fff;padding:8px 6px;font-weight:600;white-space:nowrap}
+table.tbl td{border:1px solid var(--line);padding:7px 6px;text-align:center}
+table.tbl tr:nth-child(even) td{background:#f6faf8}
+table.tbl td.l{text-align:right}
+table.tbl .act button{border:none;background:none;cursor:pointer;font-size:15px;padding:2px 6px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+.badge.posted{background:#e3f4e9;color:#12795d;border:1px solid #b5dcc4}
+.badge.draft{background:#fdf3e0;color:#9a6b00;border:1px solid #ecd9a8}
+.badge.closed{background:#fbe9e9;color:var(--red);border:1px solid #e5c3c3}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--g1);margin-top:4px}
+.kpi span{font-size:12px;color:#5b746b}
+.kpi.gold b{color:var(--gold)}
+.kpi.red b{color:var(--red)}
+.msg{padding:10px 14px;border-radius:10px;margin:8px 0;font-size:14px;font-weight:600}
+.msg.ok{background:#e3f4e9;color:#12795d}.msg.err{background:#fbe9e9;color:var(--red)}
+.empty{text-align:center;color:#7a938b;padding:26px 10px;font-size:14px}
+#toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:var(--g1);color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+/* ===== Lock ===== */
+#lockWrap{position:fixed;inset:0;background:rgba(5,25,19,.96);z-index:70;display:flex;align-items:center;justify-content:center;color:#fff}
+/* ===== Print ===== */
+.printArea{display:none}
+@media print{
+ @page{size:A5 landscape;margin:6mm}
+ body{background:#fff}
+ body.printing header.app, body.printing main, body.printing #lockWrap, body.printing #loginWrap{display:none!important}
+ body.printing .printArea{display:block!important}
+ .printArea{position:static}
+ .doc{page-break-after:always;width:186mm;padding:0}
+ .doc:last-child{page-break-after:auto}
+}
+.doc{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111}
+.doc .lh{border:1.5px solid #111;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.doc .lh .en{font-family:Arial,sans-serif;text-align:left;font-size:9.5px;direction:ltr;line-height:1.5}
+.doc .lh .ar{text-align:right;font-size:12.5px;font-weight:700;line-height:1.5}
+.doc .lh .en b{font-size:10.5px}
+.doc .title{border:1.5px solid #111;border-top:none;padding:4px 10px;text-align:center;font-weight:800;font-size:15px;position:relative}
+.doc .copyTag{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;border:1px solid #111;padding:1px 8px;border-radius:4px}
+.doc table.fields{width:100%;border-collapse:collapse;margin-top:4px}
+.doc table.fields td{border:1px solid #333;padding:5px 8px;font-size:12px}
+.doc .lines{width:100%;border-collapse:collapse;margin-top:5px}
+.doc .lines th{border:1px solid #333;background:#eee;padding:5px;font-size:11.5px}
+.doc .lines td{border:1px solid #333;padding:14px 6px;font-size:12px;text-align:center;min-height:22px}
+.doc .totrow{display:flex;justify-content:space-between;margin-top:6px;font-size:12px}
+.doc .totrow .t{border:1px solid #333;padding:4px 10px;min-width:150px;text-align:center}
+.doc .only{border:1px dashed #555;margin-top:8px;padding:3px 8px;font-size:11px;width:fit-content}
+.doc .signs{display:flex;justify-content:space-between;margin-top:26px;padding:0 14px}
+.doc .signs .s{text-align:center;font-size:12px;min-width:150px}
+.doc .signs .s .line{border-top:1px solid #333;margin-bottom:4px;margin-top:34px}
+.doc .foot{margin-top:8px;font-size:9.5px;color:#333;display:flex;justify-content:space-between;border-top:1px solid #999;padding-top:3px}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginWrap">
+  <div class="loginCard">
+    <div class="lh">
+      <h2>محطة سماء الغيث للمياه الصحيه</h2>
+      <div class="sub">AL ITH FOR WATER DESALINATION — نظام الحركة اليومية</div>
+    </div>
+    <div id="firstRunBox" class="hidden">
+      <div class="msg ok">أهلاً بك! هذه أول تشغيلة للنظام. أنشئ حساب المدير (admin) للبدء.</div>
+      <div class="field"><label>اسم المستخدم</label><input id="fuUser" autocomplete="username"></div>
+      <div class="field"><label>الاسم الكامل</label><input id="fuName"></div>
+      <div class="field"><label>كلمة السر</label><input id="fuPass" type="password"></div>
+      <div class="field"><label>تأكيد كلمة السر</label><input id="fuPass2" type="password"></div>
+      <button class="btn big" onclick="firstRunCreate()">إنشاء الحساب ودخول النظام</button>
+    </div>
+    <div id="loginBox" class="hidden">
+      <div class="field"><label>اسم المستخدم</label><input id="liUser" autocomplete="username"></div>
+      <div class="field"><label>كلمة السر</label><input id="liPass" type="password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn big" onclick="doLogin()">تسجيل الدخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lock -->
+<div id="lockWrap" class="hidden">
+  <div class="loginCard">
+    <h2>🔒 الشاشة مقفلة</h2>
+    <p class="sub" style="margin:8px 0" id="lockUser"></p>
+    <div class="field"><label>كلمة السر</label><input id="lockPass" type="password" onkeydown="if(event.key==='Enter')unlockApp()"></div>
+    <button class="btn big" onclick="unlockApp()">فتح القفل</button>
+  </div>
+</div>
+
+<!-- App -->
+<header class="app hidden" id="appHeader">
+  <div class="hRow">
+    <div class="brand">
+      <b>محطة سماء الغيث للمياه الصحيه</b>
+      <span>نظام الحركة اليومية — AL ITH FOR WATER DESALINATION</span>
+    </div>
+    <button class="avatarBtn" onclick="lockScreen()">🔒 <span id="whoami"></span></button>
+    <button class="avatarBtn" onclick="logout()">خروج</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main class="hidden" id="appMain"></main>
+
+<div id="printArea" class="printArea"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ================= التفقيط ================= */
+function tafqeet(n){
+  n = Math.round(parseFloat(n||0)*100)/100;
+  var neg = n<0; n=Math.abs(n);
+  var riyal = Math.floor(n), hal = Math.round((n-riyal)*100);
+  if(hal===100){riyal+=1;hal=0;}
+  var ones=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+  var tens=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+  var hund=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+  function under1000(x){
+    var parts=[],h=Math.floor(x/100),r=x%100;
+    if(h)parts.push(hund[h]);
+    if(r){
+      if(r<20)parts.push(ones[r]);
+      else{var o=r%10,t=Math.floor(r/10);parts.push(o?ones[o]+" و"+tens[t]:tens[t]);}
+    }
+    return parts.join(" و");
+  }
+  function group(x,s1,s2,p){
+    if(x===0)return "";
+    if(x===1)return s1;
+    if(x===2)return s2;
+    if(x>=3&&x<=10)return under1000(x)+" "+p;
+    return under1000(x)+" "+s2;
+  }
+  if(riyal===0&&hal===0)return "صفر ريال يمني فقط";
+  var billions=Math.floor(riyal/1e9),millions=Math.floor(riyal%1e9/1e6),thousands=Math.floor(riyal%1e6/1e3),units=riyal%1e3;
+  var segs=[];
+  if(billions)segs.push(group(billions,"مليار","مليار","مليارات"));
+  if(millions)segs.push(group(millions,"مليون","مليون","ملايين"));
+  if(thousands)segs.push(group(thousands,"ألف","ألفان","آلاف"));
+  if(units)segs.push(under1000(units));
+  var rTxt=segs.join(" و");
+  var out=riyal>0?(rTxt+(hal>0?" ريال يمني":" ريال يمني فقط")):"";
+  if(hal>0){
+    var hTxt=(hal<20?ones[hal]:(hal%10?ones[hal%10]+" و"+tens[Math.floor(hal/10)]:tens[Math.floor(hal/10)]));
+    out+=(riyal>0?" و":"")+hTxt+(hal===1?" هللة":" هللة")+" فقط";
+  } else if(riyal===0){out="صفر ريال يمني فقط";}
+  if(neg)out="سالب "+out;
+  return out;
+}
+
+/* ================= إعدادات عامة ================= */
+var SETTINGS={CURRENCY:"ريال يمني",ITEM_CODE:"1001",ITEM_NAME:"ماء كوثر",STATION:"محطة سماء الغيث للمياه الصحيه",STATION_EN:"AL ITH FOR WATER DESALINATION",ADDR:"تعز-مفرق ماوية-خط الجند-جوار محطة الدهبلي",PHONES:"770049260 - 771287855"};
+
+/* ================= التخزين ================= */
+var DB={users:[],accounts:[],boxes:[],customers:[],suppliers:[],employees:[],items:[{code:"1001",name:"ماء كوثر"}],receipts:[],payments:[],sales:[],expenses:[],periods:[],counters:{receipt:0,payment:0,sale:0,expense:0}};
+var LOCK_KEYS=["users","accounts","boxes","customers","suppliers","employees","items","receipts","payments","sales","expenses","periods","counters"];
+var LS_KEY="swa_gaith_main_v1", LS_SESSION="swa_gaith_session", LS_PERIODS="swa_gaith_periods";
+function dbLoad(){
+  try{var raw=localStorage.getItem(LS_KEY); if(raw){var d=JSON.parse(raw); for(var k in DB){if(d[k]!==undefined)DB[k]=d[k];}}}catch(e){}
+  try{var p=localStorage.getItem(LS_PERIODS); if(p)DB.periods=JSON.parse(p);}catch(e){}
+  if(!DB.items||!DB.items.length)DB.items=[{code:"1001",name:"ماء كوثر"}];
+}
+var idb=null;
+function idbOpen(){return new Promise(function(res,rej){
+  if(idb)return res(idb);
+  var rq=indexedDB.open("swa_gaith_db",1);
+  rq.onupgradeneeded=function(e){var db=e.target.result; if(!db.objectStoreNames.contains("kv"))db.createObjectStore("kv");};
+  rq.onsuccess=function(e){idb=e.target.result;res(idb);}; rq.onerror=function(){rej(rq.error)};
+});}
+async function dbSave(){
+  localStorage.setItem(LS_KEY,JSON.stringify(DB));
+  localStorage.setItem(LS_PERIODS,JSON.stringify(DB.periods||[]));
+  try{var db=await idbOpen(); await new Promise(function(res,rej){var tx=db.transaction("kv","readwrite"); tx.objectStore("kv").put(JSON.stringify(DB),"main"); tx.oncomplete=res; tx.onerror=rej;});}catch(e){}
+}
+function nextNo(k){DB.counters[k]=(DB.counters[k]||0)+1; return DB.counters[k];}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(n){return (Math.round(parseFloat(n||0)*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});}
+function toast(m,ok){var t=document.getElementById("toast");t.textContent=m;t.style.background=ok===false?"#8f2f2f":"var(--g1)";t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove("show")},2600);}
+function periodOf(dateStr){return (dateStr||"").slice(0,7);}
+function closedPeriods(){return (DB.periods||[]);}
+function isPeriodClosed(dateStr){
+  var p=periodOf(dateStr);
+  return closedPeriods().some(function(x){return x.key===p;});
+}
+function yearClosedOf(dateStr){
+  var y=(dateStr||"").slice(0,4);
+  return closedPeriods().some(function(x){return x.key===y&&x.yearly===true;});
+}
+/* يجب الاستدعاء قبل أي إضافة/تعديل/حذف */
+function guardDate(dateStr,posted,kind){
+  if(posted)return "المستند مرحّل — لا يمكن تعديله أو حذفه إلا بعد فك الترحيل";
+  if(!dateStr)return null;
+  if(yearClosedOf(dateStr))return "السنة "+dateStr.slice(0,4)+" مقفولة سنوياً — لا يمكن الإضافة أو التعديل أو الحذف";
+  if(isPeriodClosed(dateStr))return "الفترة "+periodOf(dateStr)+" مقفولة — لا يمكن الإضافة أو التعديل أو الحذف";
+  return null;
+}
+function accById(id){for(var i=0;i<DB.accounts.length;i++)if(DB.accounts[i].id===id)return DB.accounts[i];return null;}
+function boxById(id){for(var i=0;i<DB.boxes.length;i++)if(DB.boxes[i].id===id)return DB.boxes[i];return null;}
+function custById(id){for(var i=0;i<DB.customers.length;i++)if(DB.customers[i].id===id)return DB.customers[i];return null;}
+function supById(id){for(var i=0;i<DB.suppliers.length;i++)if(DB.suppliers[i].id===id)return DB.suppliers[i];return null;}
+</script>
+<script>
+/* ================= المصادقة ================= */
+var SESSION=null;
+function hashPass(p){ // هاش بسيط (غير حساس-حرج لكن يمنع القراءة المباشرة)
+  var h=5381; p="swa~"+p+"~gaith";
+  for(var i=0;i<p.length;i++){h=((h<<5)+h+p.charCodeAt(i))|0;}
+  return "h"+(h>>>0).toString(16);
+}
+function firstRunCreate(){
+  var u=v("fuUser").trim(),n=v("fuName").trim()||u,p1=v("fuPass"),p2=v("fuPass2");
+  if(!u||!p1)return toast("أدخل اسم المستخدم وكلمة السر",false);
+  if(p1!==p2)return toast("كلمتا السر غير متطابقتين",false);
+  DB.users.push({id:uid(),username:u,name:n,pass:hashPass(p1),role:"admin",active:true});
+  dbSave();
+  SESSION={username:u,name:n,role:"admin"};
+  localStorage.setItem(LS_SESSION,JSON.stringify(SESSION));
+  enterApp();
+}
+function doLogin(){
+  var u=v("liUser").trim(),p=v("liPass");
+  var usr=null; for(var i=0;i<DB.users.length;i++)if(DB.users[i].username.toLowerCase()===u.toLowerCase()&&DB.users[i].active!==false)usr=DB.users[i];
+  if(!usr||usr.pass!==hashPass(p))return toast("بيانات الدخول غير صحيحة",false);
+  SESSION={username:usr.username,name:usr.name,role:usr.role};
+  localStorage.setItem(LS_SESSION,JSON.stringify(SESSION));
+  enterApp();
+}
+function logout(){localStorage.removeItem(LS_SESSION);SESSION=null;location.reload();}
+function lockScreen(){document.getElementById("lockWrap").classList.remove("hidden");document.getElementById("lockUser").textContent=SESSION.name;document.getElementById("lockPass").value="";}
+function unlockApp(){
+  var usr=null; for(var i=0;i<DB.users.length;i++)if(DB.users[i].username===SESSION.username)usr=DB.users[i];
+  if(usr&&usr.pass===hashPass(v("lockPass")))document.getElementById("lockWrap").classList.add("hidden");
+  else toast("كلمة السر غير صحيحة",false);
+}
+function isAdmin(){return SESSION&&SESSION.role==="admin";}
+function enterApp(){
+  document.getElementById("loginWrap").classList.add("hidden");
+  document.getElementById("lockWrap").classList.add("hidden");
+  document.getElementById("appHeader").classList.remove("hidden");
+  document.getElementById("appMain").classList.remove("hidden");
+  document.getElementById("whoami").textContent=SESSION.name+(isAdmin()?" (مدير)":"");
+  buildTabs(); showScreen(currentScreen||"dashboard"); registerSW(); ensureManifest();
+}
+
+/* ================= التنقل ================= */
+var SCREENS=[
+  {id:"dashboard",icon:"📊",label:"الرئيسية",admin:false},
+  {id:"receipt",icon:"🧾",label:"سند قبض",admin:false},
+  {id:"payment",icon:"💸",label:"سند صرف",admin:false},
+  {id:"sales",icon:"🚚",label:"المبيعات",admin:false},
+  {id:"boxes",icon:"🏦",label:"الصناديق",admin:true},
+  {id:"accounts",icon:"📇",label:"الحسابات",admin:true},
+  {id:"customers",icon:"👥",label:"العملاء",admin:true},
+  {id:"suppliers",icon:"🏭",label:"الموردين",admin:true},
+  {id:"employees",icon:"🧑‍💼",label:"الموظفين",admin:true},
+  {id:"expenses",icon:"🧮",label:"المصاريف",admin:false},
+  {id:"reports",icon:"📈",label:"التقارير",admin:false},
+  {id:"periods",icon:"🔐",label:"الإقفالات",admin:true},
+  {id:"users",icon:"⚙️",label:"المستخدمين",admin:true},
+  {id:"backup",icon:"💾",label:"النسخ الاحتياطي",admin:true}
+];
+var currentScreen="dashboard";
+function buildTabs(){
+  var t=document.getElementById("tabs");t.innerHTML="";
+  SCREENS.forEach(function(s){
+    if(s.admin&&!isAdmin())return;
+    var b=document.createElement("button");
+    b.innerHTML=s.icon+" "+s.label;
+    b.onclick=function(){showScreen(s.id)};
+    b.dataset.id=s.id;t.appendChild(b);
+  });
+}
+function showScreen(id){
+  currentScreen=id;
+  var tabs=document.querySelectorAll("#tabs button");
+  tabs.forEach(function(b){b.classList.toggle("on",b.dataset.id===id)});
+  var m=document.getElementById("appMain");
+  if(id==="dashboard")m.innerHTML=vDashboard();
+  else if(id==="receipt")m.innerHTML=voucherScreen("receipt");
+  else if(id==="payment")m.innerHTML=voucherScreen("payment");
+  else if(id==="sales")m.innerHTML=salesScreen();
+  else if(id==="boxes")m.innerHTML=boxesScreen();
+  else if(id==="accounts")m.innerHTML=accountsScreen();
+  else if(id==="customers")m.innerHTML=customersScreen();
+  else if(id==="suppliers")m.innerHTML=suppliersScreen();
+  else if(id==="employees")m.innerHTML=employeesScreen();
+  else if(id==="expenses")m.innerHTML=expensesScreen();
+  else if(id==="reports")m.innerHTML=reportsScreen();
+  else if(id==="periods")m.innerHTML=periodsScreen();
+  else if(id==="users")m.innerHTML=usersScreen();
+  else if(id==="backup")m.innerHTML=backupScreen();
+  m.scrollIntoView();
+}
+function v(id){return document.getElementById(id)?document.getElementById(id).value:"";}
+function setMsg(id,m,ok){var e=document.getElementById(id);if(!e)return;e.innerHTML=m?"<div class='msg "+(ok?"ok":"err")+"'>"+esc(m)+"</div>":"";}
+
+/* ================= حسابات الصندوق ================= */
+function boxBalance(boxId,uptoDate){
+  var bal=parseFloat(boxById(boxId)?boxById(boxId).opening:0);
+  DB.sales.forEach(function(s){if(s.boxId===boxId&&s.cash==="نعم"&&(!uptoDate||s.date<=uptoDate))bal+=s.total;});
+  DB.receipts.forEach(function(r){if(r.boxId===boxId&&(!uptoDate||r.date<=uptoDate))bal+=r.amount;});
+  DB.payments.forEach(function(p){if(p.boxId===boxId&&(!uptoDate||p.date<=uptoDate))bal-=p.amount;});
+  DB.expenses.forEach(function(x){if(x.boxId===boxId&&(!uptoDate||x.date<=uptoDate))bal-=x.amount;});
+  return bal;
+}
+function custBalance(custId){
+  var c=custById(custId);var bal=parseFloat(c?c.opening:0);
+  DB.sales.forEach(function(s){if(s.customerId===custId){bal+=s.total; if(s.cash==="نعم")bal-=s.total;}});
+  DB.receipts.forEach(function(r){if(r.accountId===custId)bal-=r.amount;});
+  return bal;
+}
+function supQty(supId){
+  var q=0; DB.sales.forEach(function(s){if(s.supplierId===supId)q+=s.qty;}); return q;
+}
+function supBalance(supId){
+  var s=supById(supId);var bal=parseFloat(s?s.opening:0);
+  DB.sales.forEach(function(x){if(x.supplierId===supId)bal+=x.total;});
+  DB.payments.forEach(function(p){if(p.accountId===supId)bal-=p.amount;});
+  return bal;
+}
+</script>
+<script>
+/* ================= أدوات مساعدة للشاشات ================= */
+function boxOptions(sel){var h='<option value="">— اختر الصندوق —</option>';DB.boxes.forEach(function(b){h+='<option value="'+b.id+'" '+(sel===b.id?'selected':'')+'>'+esc(b.name)+'</option>';});return h;}
+function accOptions(sel){
+  var h='<option value="">— اختر الحساب —</option>';
+  if(DB.accounts.length){h+='<optgroup label="حسابات عامة">';DB.accounts.forEach(function(a){h+='<option value="a:'+a.id+'" '+(sel==='a:'+a.id?'selected':'')+'>'+esc(a.name)+'</option>';});h+='</optgroup>';}
+  if(DB.customers.length){h+='<optgroup label="العملاء">';DB.customers.forEach(function(c){h+='<option value="c:'+c.id+'" '+(sel==='c:'+c.id?'selected':'')+'>'+esc(c.name)+'</option>';});h+='</optgroup>';}
+  if(DB.suppliers.length){h+='<optgroup label="الموردين">';DB.suppliers.forEach(function(s){h+='<option value="s:'+s.id+'" '+(sel==='s:'+s.id?'selected':'')+'>'+esc(s.name)+'</option>';});h+='</optgroup>';}
+  return h;
+}
+function accRefName(ref){
+  if(!ref)return "—";
+  var p=ref.split(":");var id=p[1];
+  if(p[0]==="a"){var a=accById(id);return a?a.name:"—";}
+  if(p[0]==="c"){var c=custById(id);return c?c.name:"—";}
+  if(p[0]==="s"){var s=supById(id);return s?s.name:"—";}
+  return "—";
+}
+function postedBadge(d){return d.posted?'<span class="badge posted">مرحّل</span>':'<span class="badge draft">مسودة</span>';}
+function docList(kind){var l=DB[kind==='receipt'?'receipts':kind==='payment'?'payments':kind==='sales'?'sales':'expenses'].slice();l.sort(function(a,b){return (b.date+b.no).localeCompare(a.date+a.no)});return l;}
+
+/* ============ شاشة السندات (قبض/صرف) ============ */
+var _edit={}; // kind -> id قيد التعديل
+function toolbarHTML(kind,title){
+  return '<div class="toolbar">'+
+  '<button class="tb primary" onclick="newDoc(\''+kind+'\')">🆕 جديد</button>'+
+  '<button class="tb primary" onclick="saveDoc(\''+kind+'\')">💾 حفظ</button>'+
+  '<button class="tb" onclick="enableEdit(\''+kind+'\')">✏️ تعديل</button>'+
+  '<button class="tb danger" onclick="delDoc(\''+kind+'\')">🗑️ حذف</button>'+
+  '<button class="tb" onclick="postDoc(\''+kind+'\',true)">📤 ترحيل</button>'+
+  '<button class="tb" onclick="postDoc(\''+kind+'\',false)">↩️ إلغاء الترحيل</button>'+
+  '<button class="tb" onclick="printCurrent(\''+kind+'\')">🖨️ طباعة</button>'+
+  '<select id="copyType" class="tb" style="padding:7px"><option value="أصل">أصل</option><option value="طبق الأصل">طبق الأصل</option></select>'+
+  '<div class="sep"></div>'+
+  '<div class="nav2"><button onclick="navDoc(\''+kind+'\',-1)">▶</button><span id="navPos">—</span><button onclick="navDoc(\''+kind+'\',1)">◀</button></div>'+
+  '</div>';
+}
+function voucherScreen(kind){
+  var isR=kind==='receipt';
+  return toolbarHTML(kind)+
+  '<div id="formMsg"></div>'+
+  '<div class="card"><h3>'+(isR?'سند قبض':'سند صرف')+' <span id="docBadge" class="badge draft">جديد</span></h3>'+
+  '<div class="grid">'+
+  '<div class="field"><label>رقم السند</label><input id="f_no" readonly placeholder="تلقائي عند الحفظ"></div>'+
+  '<div class="field"><label>التاريخ</label><input id="f_date" type="date" value="'+todayStr()+'"></div>'+
+  '<div class="field"><label>الصندوق</label><select id="f_box">'+boxOptions()+'</select></div>'+
+  '<div class="field"><label>'+(isR?'يقيد إلى حساب':'يقيد على حساب')+'</label><select id="f_acc">'+accOptions()+'</select></div>'+
+  '<div class="field"><label>المبلغ</label><input id="f_amount" type="number" step="0.01" min="0" oninput="document.getElementById(\'fq\').textContent=\'فقط: \'+tafqeet(this.value)"></div>'+
+  '<div class="field"><label>العملة</label><input id="f_cur" value="ريال يمني"></div>'+
+  '<div class="field" style="grid-column:1/-1"><label>البيان</label><input id="f_note" placeholder="'+(isR?'بيان المبلغ المقبوض':'بيان المبلغ المصروف')+'"></div>'+
+  '</div>'+
+  '<div class="msg" id="fq" style="background:#f0f6f4;color:var(--g1)">فقط: —</div>'+
+  '<button class="btn" onclick="saveDoc(\''+kind+'\')">💾 حفظ السند</button></div>'+
+  '<div class="card"><h3>السندات المسجلة</h3><div id="listWrap">'+voucherTable(kind)+'</div></div>';
+}
+function voucherTable(kind){
+  var l=docList(kind);
+  if(!l.length)return '<div class="empty">لا توجد سندات بعد — ابدأ بزر «جديد»</div>';
+  var isR=kind==='receipt';
+  var h='<div style="overflow-x:auto"><table class="tbl"><tr><th>رقم</th><th>التاريخ</th><th>الصندوق</th><th>'+(isR?'يقيد إلى حساب':'يقيد على حساب')+'</th><th>البيان</th><th>المبلغ</th><th>الحالة</th><th>تحميل</th></tr>';
+  l.forEach(function(d){h+='<tr><td>'+esc(d.no)+'</td><td>'+esc(d.date)+'</td><td>'+esc(d.boxName)+'</td><td>'+esc(accRefName(d.accRef))+'</td><td class="l">'+esc(d.note)+'</td><td>'+fmt(d.amount)+'</td><td>'+postedBadge(d)+'</td><td class="act"><button onclick="loadDoc(\''+kind+'\',\''+d.id+'\')">📂</button></td></tr>';});
+  return h+'</table></div>';
+}
+function getDoc(kind,id){var l=DB[kind==='receipt'?'receipts':kind==='payment'?'payments':kind==='sales'?'sales':'expenses'];for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null;}
+function setFormMsg(m,ok){var e=document.getElementById("formMsg");if(e)e.innerHTML=m?"<div class='msg "+(ok?"ok":"err")+"'>"+esc(m)+"</div>":"";}
+function newDoc(kind){_edit[kind]=null;showScreen(kind);toast("نموذج جديد جاهز — املأ البيانات واحفظ");}
+function loadDoc(kind,id){var d=getDoc(kind,id);if(!d)return;_edit[kind]=id;fillVoucherForm(kind,d);updateNavPos(kind);setFormMsg("تم تحميل السند رقم "+d.no+(d.posted?" (مرحّل — للتعديل فك الترحيل أولاً)":""),!d.posted);}
+function fillVoucherForm(kind,d){
+  setVal("f_no",d.no);setVal("f_date",d.date);setVal("f_box",d.boxId);setVal("f_acc",d.accRef);
+  setVal("f_amount",d.amount);setVal("f_cur",d.currency);setVal("f_note",d.note);
+  document.getElementById("fq").textContent="فقط: "+tafqeet(d.amount);
+  var b=document.getElementById("docBadge");
+  if(b){b.className=d.posted?"badge posted":"badge draft";b.textContent=d.posted?"مرحّل":"مسودة";}
+}
+function setVal(id,v){var e=document.getElementById(id);if(e)e.value=v==null?"":v;}
+function enableEdit(kind){
+  if(!_edit[kind])return setFormMsg("حمّل سنداً أولاً من الجدول",false);
+  var d=getDoc(kind,_edit[kind]);
+  if(d.posted)return setFormMsg("المستند مرحّل — فك الترحيل أولاً قبل التعديل",false);
+  setFormMsg("يمكنك التعديل الآن ثم اضغط حفظ",true);
+}
+function saveVoucher(kind){
+  var editId=_edit[kind]||null,old=editId?getDoc(kind,editId):null;
+  var date=v("f_date"),boxId=v("f_box"),accRef=v("f_acc"),amount=parseFloat(v("f_amount")),cur=v("f_cur")||"ريال يمني",note=v("f_note");
+  var err=guardDate(date,old?old.posted:false,kind);
+  if(err)return setFormMsg(err,false);
+  if(!date)return setFormMsg("أدخل التاريخ",false);
+  if(!boxId)return setFormMsg("اختر الصندوق",false);
+  if(!accRef)return setFormMsg("اختر الحساب",false);
+  if(!(amount>0))return setFormMsg("أدخل مبلغاً صحيحاً",false);
+  if(old&&old.posted)return setFormMsg("المستند مرحّل — لا يمكن تعديله",false);
+  var box=boxById(boxId);
+  var doc=old||{id:uid(),posted:false,user:SESSION.name};
+  doc.no=old?old.no:kind.charAt(0).toUpperCase()+"-"+String(nextNo(kind==='receipt'?'receipt':kind==='payment'?'payment':'sale')).padStart(5,"0");
+  doc.date=date;doc.boxId=boxId;doc.boxName=box?box.name:"";doc.accRef=accRef;doc.amount=Math.round(amount*100)/100;doc.currency=cur;doc.note=note;
+  if(!editId){DB[kind==='receipt'?'receipts':kind==='payment'?'payments':'sales'].push(doc);}
+  dbSave();_edit[kind]=doc.id;
+  showScreen(kind);loadDoc(kind,doc.id);setFormMsg("تم حفظ السند رقم "+doc.no+" بنجاح ✅",true);
+  document.getElementById("listWrap").innerHTML=voucherTable(kind);
+}
+function delVoucher(kind){
+  if(!_edit[kind])return setFormMsg("حمّل السند المراد حذفه أولاً",false);
+  var d=getDoc(kind,_edit[kind]);
+  var err=guardDate(d.date,d.posted,kind);
+  if(err)return setFormMsg(err,false);
+  if(!confirm("تأكيد حذف السند رقم "+d.no+"؟"))return;
+  var arr=DB[kind==='receipt'?'receipts':kind==='payment'?'payments':'sales'];
+  arr.splice(arr.indexOf(d),1);dbSave();_edit[kind]=null;
+  showScreen(kind);toast("تم الحذف");
+}
+function postVoucher(kind,post){
+  if(!_edit[kind])return setFormMsg("حمّل السند أولاً",false);
+  var d=getDoc(kind,_edit[kind]);
+  if(d.posted===post)return setFormMsg(post?"السند مرحّل مسبقاً":"السند غير مرحّل مسبقاً",false);
+  var err=guardDate(d.date,false,kind);
+  if(err)return setFormMsg(err,false);
+  d.posted=post;if(post)d.postedBy=SESSION.name;
+  dbSave();showScreen(kind);loadDoc(kind,d.id);
+  toast(post?"تم الترحيل — أصبح المستند محمياً من التعديل والحذف":"تم فك الترحيل — يمكن التعديل الآن",true);
+}
+function updateNavPos(kind){
+  var l=docList(kind),e=document.getElementById("navPos");
+  if(!e)return;
+  if(!l.length){e.textContent="0/0";return;}
+  var i=l.findIndex(function(d){return d.id===_edit[kind]});
+  if(i<0)i=0;
+  e.textContent=(i+1)+"/"+l.length;
+}
+function navDoc(kind,dir){
+  var l=docList(kind);
+  if(!l.length)return toast("لا توجد مستندات للتنقل",false);
+  var i=l.findIndex(function(d){return d.id===(kind==='sales'?_editSales:_edit[kind])});
+  i=i<0?0:(i+dir+l.length)%l.length;
+  if(kind==='sales'){loadSale(l[i].id);}else{_edit[kind]=l[i].id;fillVoucherForm(kind,l[i]);updateNavPos(kind);setFormMsg("");}
+}
+function currentDoc(kind){return _edit[kind]?getDoc(kind,_edit[kind]):null;}
+</script>
+<script>
+/* ================= شاشة المبيعات ================= */
+var _editSales=null;
+function salesScreen(){
+  return toolbarHTML('sales')+
+  '<div id="formMsg"></div>'+
+  '<div class="card"><h3>فاتورة مبيعات مياه <span id="docBadge" class="badge draft">جديد</span></h3>'+
+  '<div class="grid">'+
+  '<div class="field"><label>رقم الفاتورة</label><input id="s_no" readonly placeholder="تلقائي عند الحفظ"></div>'+
+  '<div class="field"><label>التاريخ</label><input id="s_date" type="date" value="'+todayStr()+'"></div>'+
+  '<div class="field"><label>الصندوق</label><select id="s_box">'+boxOptions()+'</select></div>'+
+  '<div class="field"><label>العميل / الحساب</label><select id="s_cust" onchange="if(this.value)document.getElementById(\'s_type\').value=\'آجل\'"></select></div>'+
+  '<div class="field"><label>نوع البيع</label><select id="s_type" onchange="if(this.value===\'نقدي\')document.getElementById(\'s_cust\').value=\'\'"><option value="نقدي">نقدي (صندوق)</option><option value="آجل">آجل (حساب العميل)</option></select></div>'+
+  '<div class="field"><label>مورد إنتاج المياه</label><select id="s_sup"></select></div>'+
+  '<div class="field"><label>رقم الصنف</label><input id="s_itemcode" value="1001" readonly></div>'+
+  '<div class="field"><label>اسم الصنف</label><input id="s_itemname" value="ماء كوثر" readonly></div>'+
+  '<div class="field"><label>الكمية المباعة</label><input id="s_qty" type="number" step="1" min="1" value="" oninput="calcSale()"></div>'+
+  '<div class="field"><label>سعر الوحدة</label><input id="s_price" type="number" step="0.01" min="0" value="" oninput="calcSale()"></div>'+
+  '<div class="field"><label>العملة</label><input id="s_cur" value="ريال يمني"></div>'+
+  '</div>'+
+  '<div class="msg" id="s_totalMsg" style="background:#f0f6f4;color:var(--g1)">إجمالي الفاتورة: 0 — فقط: —</div>'+
+  '<button class="btn" onclick="saveSale()">💾 حفظ الفاتورة</button></div>'+
+  '<div class="card"><h3>فواتير المبيعات</h3><div id="listWrap">'+salesTable()+'</div></div>';
+}
+function salesTable(){
+  var l=docList('sales');
+  if(!l.length)return '<div class="empty">لا توجد فواتير مبيعات بعد</div>';
+  var h='<div style="overflow-x:auto"><table class="tbl"><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>نوع البيع</th><th>المورد</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th><th>الحالة</th><th>تحميل</th></tr>';
+  l.forEach(function(d){h+='<tr><td>'+esc(d.no)+'</td><td>'+esc(d.date)+'</td><td>'+esc(d.customerName)+'</td><td>'+esc(d.cash)+'</td><td>'+esc(d.supplierName)+'</td><td>'+esc(d.itemName)+'</td><td>'+fmt(d.qty)+'</td><td>'+fmt(d.total)+'</td><td>'+postedBadge(d)+'</td><td class="act"><button onclick="loadSale(\''+d.id+'\')">📂</button></td></tr>';});
+  return h+'</table></div>';
+}
+function calcSale(){
+  var t=(parseFloat(v("s_qty"))||0)*(parseFloat(v("s_price"))||0);
+  t=Math.round(t*100)/100;
+  document.getElementById("s_totalMsg").textContent="إجمالي الفاتورة: "+fmt(t)+" — فقط: "+tafqeet(t);
+  return t;
+}
+function fillSelect(id,arr,valFn,txtFn){
+  var e=document.getElementById(id);if(!e)return;
+  e.innerHTML='<option value="">— اختر —</option>'+arr.map(function(x){return '<option value="'+x.id+'">'+esc(txtFn(x))+'</option>'}).join('');
+  if(valFn)e.value=valFn;
+}
+function refreshSalesSelects(){
+  fillSelect("s_cust",DB.customers,null,function(c){return c.name+" (رصيد: "+fmt(custBalance(c.id))+")"});
+  fillSelect("s_sup",DB.suppliers.filter(function(s){return s.isProducer}),null,function(s){return s.name+" (متوفر: "+fmt(supQty(s.id))+")"});
+}
+var _origShowScreen=showScreen;
+showScreen._orig=true;
+showScreen=function(id){
+  _origShowScreen(id);
+  if(id==="sales")refreshSalesSelects();
+};
+function newDocSales(){_editSales=null;showScreen('sales');toast("نموذج فاتورة جديد جاهز");}
+function loadSale(id){
+  var d=getDoc('sales',id);if(!d)return;
+  _editSales=id;
+  setVal("s_no",d.no);setVal("s_date",d.date);setVal("s_box",d.boxId);setVal("s_cust",d.customerId);
+  setVal("s_type",d.cash);setVal("s_sup",d.supplierId);setVal("s_itemcode",d.itemCode);setVal("s_itemname",d.itemName);
+  setVal("s_qty",d.qty);setVal("s_price",d.price);setVal("s_cur",d.currency);
+  calcSale();
+  var b=document.getElementById("docBadge");if(b){b.className=d.posted?"badge posted":"badge draft";b.textContent=d.posted?"مرحّل":"مسودة";}
+  updateNavPos('sales');
+  setFormMsg("تم تحميل الفاتورة رقم "+d.no+(d.posted?" (مرحّلة — للتعديل فك الترحيل أولاً)":""),!d.posted);
+}
+function saveSale(){
+  var editId=_editSales,old=editId?getDoc('sales',editId):null;
+  var date=v("s_date"),boxId=v("s_box"),custId=v("s_cust"),type=v("s_type"),supId=v("s_sup");
+  var qty=parseInt(v("s_qty")),price=parseFloat(v("s_price")),cur=v("s_cur")||"ريال يمني";
+  var err=guardDate(date,old?old.posted:false,'sales');
+  if(err)return setFormMsg(err,false);
+  if(!date)return setFormMsg("أدخل التاريخ",false);
+  if(!boxId)return setFormMsg("اختر الصندوق",false);
+  if(type==="آجل"&&!custId)return setFormMsg("البيع الآجل يتطلب اختيار العميل",false);
+  if(!supId)return setFormMsg("اختر مورد إنتاج المياه",false);
+  if(!(qty>0))return setFormMsg("أدخل كمية صحيحة",false);
+  if(!(price>0))return setFormMsg("أدخل سعر وحدة صحيحاً",false);
+  if(old&&old.posted)return setFormMsg("الفاتورة مرحّلة — فك الترحيل أولاً",false);
+  var sup=supById(supId),cust=custId?custById(custId):null,box=boxById(boxId);
+  var total=Math.round(qty*price*100)/100;
+  var doc=old||{id:uid(),posted:false,user:SESSION.name};
+  doc.no=old?old.no:"S-"+String(nextNo('sale')).padStart(5,"0");
+  doc.date=date;doc.boxId=boxId;doc.boxName=box?box.name:"";doc.customerId=custId;doc.customerName=cust?cust.name:(type==="نقدي"?"بيع نقدي":"");
+  doc.cash=type;doc.supplierId=supId;doc.supplierName=sup?sup.name:"";doc.itemCode=SETTINGS.ITEM_CODE;doc.itemName=SETTINGS.ITEM_NAME;
+  doc.qty=qty;doc.price=price;doc.total=total;doc.currency=cur;
+  if(!editId)DB.sales.push(doc);
+  dbSave();_editSales=doc.id;
+  showScreen('sales');refreshSalesSelects();loadSale(doc.id);
+  setFormMsg("تم حفظ الفاتورة رقم "+doc.no+" ✅ وخصم "+fmt(qty)+" من مخزون المورد "+doc.supplierName,true);
+}
+function delDocSales(){
+  if(!_editSales)return setFormMsg("حمّل الفاتورة أولاً",false);
+  var d=getDoc('sales',_editSales);
+  var err=guardDate(d.date,d.posted,'sales');
+  if(err)return setFormMsg(err,false);
+  if(!confirm("تأكيد حذف الفاتورة رقم "+d.no+"؟"))return;
+  DB.sales.splice(DB.sales.indexOf(d),1);dbSave();_editSales=null;
+  showScreen('sales');toast("تم الحذف");
+}
+function postDocSales(post){
+  if(!_editSales)return setFormMsg("حمّل الفاتورة أولاً",false);
+  var d=getDoc('sales',_editSales);
+  if(d.posted===post)return setFormMsg(post?"مرحّلة مسبقاً":"غير مرحّلة مسبقاً",false);
+  var err=guardDate(d.date,false,'sales');
+  if(err)return setFormMsg(err,false);
+  d.posted=post;if(post)d.postedBy=SESSION.name;
+  dbSave();showScreen('sales');refreshSalesSelects();loadSale(d.id);
+  toast(post?"تم الترحيل — الفاتورة محمية الآن":"تم فك الترحيل",true);
+}
+</script>
+<script>
+/* ================= التحويل بين أنواع المستندات ================= */
+function saveDoc(k){if(k==='sales')return saveSale();return saveVoucher(k);}
+function delDoc(k){if(k==='sales')return delDocSales();return delVoucher(k);}
+function postDoc(k,p){if(k==='sales')return postDocSales(p);return postVoucher(k,p);}
+function newDoc(k){
+  if(k==='sales'){_editSales=null;showScreen('sales');toast("نموذج فاتورة جديد جاهز — املأ البيانات واحفظ");}
+  else{_edit[k]=null;showScreen(k);toast("نموذج جديد جاهز — املأ البيانات واحفظ");}
+}
+
+/* ================= الصناديق ================= */
+function boxesScreen(){
+  var h='<div class="card"><h3>إضافة صندوق</h3>'+
+  '<div class="grid"><div class="field"><label>اسم الصندوق</label><input id="bx_name" placeholder="مثال: الصندوق الرئيسي"></div>'+
+  '<div class="field"><label>الرصيد الافتتاحي</label><input id="bx_open" type="number" step="0.01" value="0"></div></div>'+
+  '<button class="btn" onclick="addBox()">💾 حفظ الصندوق</button><div id="bxMsg"></div></div>';
+  h+='<div class="card"><h3>الصناديق الحالية</h3>';
+  if(!DB.boxes.length)h+='<div class="empty">لا توجد صناديق — أضف صندوقاً أولاً</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>الاسم</th><th>الرصيد الافتتاحي</th><th>الرصيد الحالي (محسوب تلقائياً)</th><th>حذف</th></tr>';
+    DB.boxes.forEach(function(b){h+='<tr><td>'+esc(b.name)+'</td><td>'+fmt(b.opening)+'</td><td><b>'+fmt(boxBalance(b.id))+'</b></td><td class="act"><button onclick="delBox(\''+b.id+'\')">🗑️</button></td></tr>';});
+    h+='</table></div>';}
+  return h+'</div>';
+}
+function addBox(){
+  var n=v("bx_name").trim();if(!n)return setMsg("bxMsg","أدخل اسم الصندوق",false);
+  DB.boxes.push({id:uid(),name:n,opening:parseFloat(v("bx_open"))||0});
+  dbSave();showScreen('boxes');toast("تم حفظ الصندوق",true);
+}
+function delBox(id){
+  var used=DB.receipts.concat(DB.payments,DB.sales,DB.expenses).some(function(d){return d.boxId===id});
+  if(used)return toast("لا يمكن حذف صندوق له حركات مسجلة",false);
+  if(!confirm("تأكيد حذف الصندوق؟"))return;
+  DB.boxes=DB.boxes.filter(function(b){return b.id!==id});dbSave();showScreen('boxes');toast("تم الحذف");
+}
+
+/* ================= الحسابات ================= */
+function accountsScreen(){
+  var h='<div class="card"><h3>إضافة حساب</h3>'+
+  '<div class="grid"><div class="field"><label>اسم الحساب</label><input id="ac_name"></div>'+
+  '<div class="field"><label>نوع الحساب</label><select id="ac_type"><option>عام</option><option>مصروفات</option><option>إيرادات</option><option>أخرى</option></select></div>'+
+  '<div class="field"><label>رصيد افتتاحي (إن وجد)</label><input id="ac_open" type="number" step="0.01" value="0"></div></div>'+
+  '<button class="btn" onclick="addAcc()">💾 حفظ الحساب</button><div id="acMsg"></div></div>';
+  h+='<div class="card"><h3>دليل الحسابات</h3>';
+  if(!DB.accounts.length)h+='<div class="empty">لا توجد حسابات</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>اسم الحساب</th><th>النوع</th><th>الرصيد الافتتاحي</th><th>حذف</th></tr>';
+    DB.accounts.forEach(function(a){h+='<tr><td class="l">'+esc(a.name)+'</td><td>'+esc(a.type)+'</td><td>'+fmt(a.opening)+'</td><td class="act"><button onclick="delAcc(\''+a.id+'\')">🗑️</button></td></tr>';});
+    h+='</table></div>';}
+  return h+'</div>';
+}
+function addAcc(){
+  var n=v("ac_name").trim();if(!n)return setMsg("acMsg","أدخل اسم الحساب",false);
+  DB.accounts.push({id:uid(),name:n,type:v("ac_type"),opening:parseFloat(v("ac_open"))||0});
+  dbSave();showScreen('accounts');toast("تم حفظ الحساب",true);
+}
+function delAcc(id){
+  if(DB.receipts.concat(DB.payments,DB.expenses).some(function(d){return d.accRef==='a:'+id}))return toast("الحساب له حركات — لا يمكن حذفه",false);
+  if(!confirm("تأكيد حذف الحساب؟"))return;
+  DB.accounts=DB.accounts.filter(function(a){return a.id!==id});dbSave();showScreen('accounts');toast("تم الحذف");
+}
+
+/* ================= العملاء ================= */
+function customersScreen(){
+  var h='<div class="card"><h3>إضافة عميل</h3>'+
+  '<div class="grid"><div class="field"><label>اسم العميل</label><input id="cu_name"></div>'+
+  '<div class="field"><label>الهاتف</label><input id="cu_phone"></div>'+
+  '<div class="field"><label>العنوان</label><input id="cu_addr"></div>'+
+  '<div class="field"><label>رصيد افتتاحي (مديونية)</label><input id="cu_open" type="number" step="0.01" value="0"></div></div>'+
+  '<button class="btn" onclick="addCust()">💾 حفظ العميل</button><div id="cuMsg"></div></div>';
+  h+='<div class="card"><h3>العملاء</h3>';
+  if(!DB.customers.length)h+='<div class="empty">لا يوجد عملاء</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>الاسم</th><th>الهاتف</th><th>رصيد افتتاحي</th><th>الرصيد الحالي</th><th>كشف الحساب</th><th>حذف</th></tr>';
+    DB.customers.forEach(function(c){h+='<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone||'—')+'</td><td>'+fmt(c.opening)+'</td><td><b>'+fmt(custBalance(c.id))+'</b></td><td class="act"><button onclick="showCustStmt(\''+c.id+'\')">📄</button></td><td class="act"><button onclick="delCust(\''+c.id+'\')">🗑️</button></td></tr>';});
+    h+='</table></div>';}
+  h+='</div><div id="stmtArea"></div>';
+  return h;
+}
+function addCust(){
+  var n=v("cu_name").trim();if(!n)return setMsg("cuMsg","أدخل اسم العميل",false);
+  DB.customers.push({id:uid(),name:n,phone:v("cu_phone"),addr:v("cu_addr"),opening:parseFloat(v("cu_open"))||0});
+  dbSave();showScreen('customers');toast("تم حفظ العميل",true);
+}
+function delCust(id){
+  if(DB.sales.concat(DB.receipts).some(function(d){return d.customerId===id||d.accRef==='c:'+id}))return toast("العميل له حركات — لا يمكن حذفه",false);
+  if(!confirm("تأكيد حذف العميل؟"))return;
+  DB.customers=DB.customers.filter(function(c){return c.id!==id});dbSave();showScreen('customers');toast("تم الحذف");
+}
+function custStmtRows(custId,from,to){
+  var c=custById(custId),rows=[],bal=parseFloat(c?c.opening:0);
+  rows.push({date:"",desc:"رصيد افتتاحي",d:0,c:0,bal:bal});
+  var evts=[];
+  DB.sales.forEach(function(s){if(s.customerId===custId&&s.cash!=="نقدي")evts.push({date:s.date,desc:"فاتورة مبيعات آجلة "+s.no,amt:s.total,side:"d",ref:s.no,kind:"بيع"});});
+  DB.receipts.forEach(function(r){if(r.accRef==='c:'+custId)evts.push({date:r.date,desc:"سند قبض "+r.no,amt:r.amount,side:"c",ref:r.no,kind:"قبض"});});
+  evts.sort(function(a,b){return a.date.localeCompare(b.date)});
+  evts.forEach(function(e){if(from&&e.date<from)return;if(to&&e.date>to)return;bal+=(e.side==='d'?e.amount:-e.amount);e.d=e.side==='d'?e.amount:0;e.c=e.side==='c'?e.amount:0;e.bal=bal;rows.push(e);});
+  return rows;
+}
+function showCustStmt(id){
+  var c=custById(id),from=v("st_from"),to=v("st_to");
+  var rows=custStmtRows(id,from,to);
+  var h='<div class="card"><h3>كشف حساب: '+esc(c.name)+'</h3>'+
+  '<div class="grid" style="margin-bottom:8px"><div class="field"><label>من تاريخ</label><input id="st_from" type="date" value="'+(from||'')+'" onchange="showCustStmt(\''+id+'\')"></div>'+
+  '<div class="field"><label>إلى تاريخ</label><input id="st_to" type="date" value="'+(to||'')+'" onchange="showCustStmt(\''+id+'\')"></div></div>'+
+  '<div style="overflow-x:auto"><table class="tbl"><tr><th>التاريخ</th><th>البيان</th><th>مدين (عليه)</th><th>دائن (له)</th><th>الرصيد</th></tr>';
+  rows.forEach(function(r){h+='<tr><td>'+esc(r.date)+'</td><td class="l">'+esc(r.desc)+'</td><td>'+(r.d?fmt(r.d):'—')+'</td><td>'+(r.c?fmt(r.c):'—')+'</td><td><b>'+fmt(r.bal)+'</b></td></tr>';});
+  h+='</table></div><br><button class="btn" onclick="printCustomerStmt(\''+id+'\')">🖨️ طباعة الكشف</button></div>';
+  document.getElementById("stmtArea").innerHTML=h;
+  document.getElementById("stmtArea").scrollIntoView({behavior:'smooth'});
+}
+
+/* ================= الموردين ================= */
+function suppliersScreen(){
+  var h='<div class="card"><h3>إضافة مورد</h3>'+
+  '<div class="grid"><div class="field"><label>اسم المورد</label><input id="su_name"></div>'+
+  '<div class="field"><label>الهاتف</label><input id="su_phone"></div>'+
+  '<div class="field"><label>رصيد افتتاحي (علينا)</label><input id="su_open" type="number" step="0.01" value="0"></div>'+
+  '<div class="field"><label>كمية افتتاحية (عبوات)</label><input id="su_oq" type="number" value="0"></div>'+
+  '<div class="field"><label>النوع</label><select id="su_prod"><option value="">مورد عادي</option><option value="1">مورد إنتاج المياه</option></select></div></div>'+
+  '<button class="btn" onclick="addSup()">💾 حفظ المورد</button><div id="suMsg"></div></div>';
+  h+='<div class="card"><h3>الموردين</h3>';
+  if(!DB.suppliers.length)h+='<div class="empty">لا يوجد موردين</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>الاسم</th><th>النوع</th><th>كمية افتتاحية</th><th>كميات موّردة</th><th>كميات مباعة (مخصومة)</th><th>الكمية المتبقية</th><th>الرصيد المالي</th><th>عمليات</th></tr>';
+    DB.suppliers.forEach(function(s){
+      var delivered=(s.deliveries||[]).reduce(function(a,b){return a+b.qty},0),sold=supQty(s.id);
+      h+='<tr><td>'+esc(s.name)+'</td><td>'+(s.isProducer?'<span class="badge posted">مورد إنتاج مياه</span>':'عادي')+'</td><td>'+fmt(s.openingQty)+'</td><td>'+fmt(delivered)+'</td><td>'+fmt(sold)+'</td><td><b>'+fmt((parseFloat(s.openingQty)||0)+delivered-sold)+'</b></td><td>'+fmt(supBalance(s.id))+'</td>'+
+      '<td class="act"><button title="إضافة كمية موردة" onclick="addDelivery(\''+s.id+'\')">📦</button> <button title="كشف الحساب" onclick="showSupStmt(\''+s.id+'\')">📄</button> <button onclick="delSup(\''+s.id+'\')">🗑️</button></td></tr>';});
+    h+='</table></div>';}
+  h+='</div><div id="stmtArea"></div>';
+  return h;
+}
+function addSup(){
+  var n=v("su_name").trim();if(!n)return setMsg("suMsg","أدخل اسم المورد",false);
+  DB.suppliers.push({id:uid(),name:n,phone:v("su_phone"),opening:parseFloat(v("su_open"))||0,openingQty:parseFloat(v("su_oq"))||0,isProducer:v("su_prod")==="1",deliveries:[]});
+  dbSave();showScreen('suppliers');toast("تم حفظ المورد",true);
+}
+function delSup(id){
+  if(DB.sales.concat(DB.payments).some(function(d){return d.supplierId===id||d.accRef==='s:'+id}))return toast("المورد له حركات — لا يمكن حذفه",false);
+  if(!confirm("تأكيد حذف المورد؟"))return;
+  DB.suppliers=DB.suppliers.filter(function(s){return s.id!==id});dbSave();showScreen('suppliers');toast("تم الحذف");
+}
+function addDelivery(id){
+  var q=prompt("الكمية الموردة المضافة (عدد العبوات):","0");
+  if(q===null)return;q=parseFloat(q);if(!(q>0))return toast("كمية غير صحيحة",false);
+  var s=supById(id);if(!s)return;
+  s.deliveries=s.deliveries||[];s.deliveries.push({date:todayStr(),qty:q,by:SESSION.name});
+  dbSave();showScreen('suppliers');toast("تمت إضافة الكمية للمورد",true);
+}
+function supStmtRows(supId,from,to){
+  var s=supById(supId),bal=parseFloat(s?s.opening:0);
+  var rows=[{date:"",desc:"رصيد افتتاحي",d:0,c:0,bal:bal}];
+  var evts=[];
+  (s.deliveries||[]).forEach(function(d){evts.push({date:d.date,desc:"توريد كمية: "+fmt(d.qty)+" عبوة",amt:d.amount||0,side:"d",kind:"توريد"})});
+  DB.sales.forEach(function(x){if(x.supplierId===supId)evts.push({date:x.date,desc:"خصم كمية مباعة: "+fmt(x.qty)+" — فاتورة "+x.no,amt:x.total,side:"d",kind:"بيع"});});
+  DB.payments.forEach(function(p){if(p.accRef==='s:'+supId)evts.push({date:p.date,desc:"سند صرف "+p.no,amt:p.amount,side:"c",kind:"صرف"});});
+  evts.sort(function(a,b){return a.date.localeCompare(b.date)});
+  evts.forEach(function(e){if(from&&e.date<from)return;if(to&&e.date>to)return;bal+=(e.side==='d'?e.amount:-e.amount);e.d=e.side==='d'?e.amount:0;e.c=e.side==='c'?e.amount:0;e.bal=bal;rows.push(e);});
+  return rows;
+}
+function showSupStmt(id){
+  var s=supById(id),from=v("st_from"),to=v("st_to");
+  var rows=supStmtRows(id,from,to);
+  var h='<div class="card"><h3>كشف حساب المورد: '+esc(s.name)+'</h3>'+
+  '<div class="grid" style="margin-bottom:8px"><div class="field"><label>من تاريخ</label><input id="st_from" type="date" value="'+(from||'')+'" onchange="showSupStmt(\''+id+'\')"></div>'+
+  '<div class="field"><label>إلى تاريخ</label><input id="st_to" type="date" value="'+(to||'')+'" onchange="showSupStmt(\''+id+'\')"></div></div>'+
+  '<div style="overflow-x:auto"><table class="tbl"><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>';
+  rows.forEach(function(r){h+='<tr><td>'+esc(r.date)+'</td><td class="l">'+esc(r.desc)+'</td><td>'+(r.d?fmt(r.d):'—')+'</td><td>'+(r.c?fmt(r.c):'—')+'</td><td><b>'+fmt(r.bal)+'</b></td></tr>';});
+  h+='</table></div><br><button class="btn" onclick="printSupplierStmt(\''+id+'\')">🖨️ طباعة الكشف</button></div>';
+  document.getElementById("stmtArea").innerHTML=h;
+  document.getElementById("stmtArea").scrollIntoView({behavior:'smooth'});
+}
+
+/* ================= الموظفين ================= */
+function employeesScreen(){
+  var h='<div class="card"><h3>إضافة موظف</h3>'+
+  '<div class="grid"><div class="field"><label>اسم الموظف</label><input id="em_name"></div>'+
+  '<div class="field"><label>الوظيفة</label><input id="em_job"></div>'+
+  '<div class="field"><label>الهاتف</label><input id="em_phone"></div>'+
+  '<div class="field"><label>الراتب</label><input id="em_salary" type="number" step="0.01" value="0"></div></div>'+
+  '<button class="btn" onclick="addEmp()">💾 حفظ الموظف</button></div>';
+  h+='<div class="card"><h3>الموظفون</h3>';
+  if(!DB.employees.length)h+='<div class="empty">لا يوجد موظفون</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>الاسم</th><th>الوظيفة</th><th>الهاتف</th><th>الراتب</th><th>حذف</th></tr>';
+    DB.employees.forEach(function(e){h+='<tr><td>'+esc(e.name)+'</td><td>'+esc(e.job||'—')+'</td><td>'+esc(e.phone||'—')+'</td><td>'+fmt(e.salary)+'</td><td class="act"><button onclick="delEmp(\''+e.id+'\')">🗑️</button></td></tr>';});
+    h+='</table></div>';}
+  return h+'</div>';
+}
+function addEmp(){
+  var n=v("em_name").trim();if(!n)return toast("أدخل اسم الموظف",false);
+  DB.employees.push({id:uid(),name:n,job:v("em_job"),phone:v("em_phone"),salary:parseFloat(v("em_salary"))||0});
+  dbSave();showScreen('employees');toast("تم حفظ الموظف",true);
+}
+function delEmp(id){if(!confirm("تأكيد حذف الموظف؟"))return;DB.employees=DB.employees.filter(function(e){return e.id!==id});dbSave();showScreen('employees');}
+
+/* ================= المصاريف ================= */
+var _editExp=null;
+function expensesScreen(){
+  var h='<div class="toolbar"><button class="tb primary" onclick="_editExp=null;showScreen(\'expenses\')">🆕 جديد</button>'+
+  '<button class="tb primary" onclick="saveExpense()">💾 حفظ</button>'+
+  '<button class="tb danger" onclick="delExpense()">🗑️ حذف</button>'+
+  '<button class="tb" onclick="postExpense(true)">📤 ترحيل</button>'+
+  '<button class="tb" onclick="postExpense(false)">↩️ إلغاء الترحيل</button></div>'+
+  '<div id="formMsg"></div>'+
+  '<div class="card"><h3>مصروف تشغيلي / عمومي <span id="docBadge" class="badge draft">جديد</span></h3>'+
+  '<div class="grid">'+
+  '<div class="field"><label>رقم المستند</label><input id="x_no" readonly placeholder="تلقائي"></div>'+
+  '<div class="field"><label>التاريخ</label><input id="x_date" type="date" value="'+todayStr()+'"></div>'+
+  '<div class="field"><label>الصندوق</label><select id="x_box">'+boxOptions()+'</select></div>'+
+  '<div class="field"><label>الحساب (بند المصروف)</label><select id="x_acc">'+accOptions()+'</select></div>'+
+  '<div class="field"><label>المبلغ</label><input id="x_amount" type="number" step="0.01" min="0"></div>'+
+  '<div class="field"><label>العملة</label><input id="x_cur" value="ريال يمني"></div>'+
+  '<div class="field" style="grid-column:1/-1"><label>البيان</label><input id="x_note"></div></div>'+
+  '<button class="btn" onclick="saveExpense()">💾 حفظ المصروف</button></div>'+
+  '<div class="card"><h3>المصاريف المسجلة</h3>'+expenseTable()+'</div>';
+  return h;
+}
+function expenseTable(){
+  var l=docList('expenses');
+  if(!l.length)return '<div class="empty">لا توجد مصاريف</div>';
+  var h='<div style="overflow-x:auto"><table class="tbl"><tr><th>رقم</th><th>التاريخ</th><th>الصندوق</th><th>الحساب</th><th>البيان</th><th>المبلغ</th><th>الحالة</th><th>تحميل</th></tr>';
+  l.forEach(function(d){h+='<tr><td>'+esc(d.no)+'</td><td>'+esc(d.date)+'</td><td>'+esc(d.boxName)+'</td><td>'+esc(accRefName(d.accRef))+'</td><td class="l">'+esc(d.note)+'</td><td>'+fmt(d.amount)+'</td><td>'+postedBadge(d)+'</td><td class="act"><button onclick="loadExpense(\''+d.id+'\')">📂</button></td></tr>';});
+  return h+'</table></div>';
+}
+function loadExpense(id){
+  var d=getDoc('expenses',id);if(!d)return;_editExp=id;
+  setVal("x_no",d.no);setVal("x_date",d.date);setVal("x_box",d.boxId);setVal("x_acc",d.accRef);
+  setVal("x_amount",d.amount);setVal("x_cur",d.currency);setVal("x_note",d.note);
+  var b=document.getElementById("docBadge");if(b){b.className=d.posted?"badge posted":"badge draft";b.textContent=d.posted?"مرحّل":"مسودة";}
+  setFormMsg("تم تحميل المستند "+d.no+(d.posted?" (مرحّل — فك الترحيل للتعديل)":""),!d.posted);
+}
+function saveExpense(){
+  var old=_editExp?getDoc('expenses',_editExp):null;
+  var date=v("x_date"),boxId=v("x_box"),accRef=v("x_acc"),amount=parseFloat(v("x_amount"));
+  var err=guardDate(date,old?old.posted:false,'expense');
+  if(err)return setFormMsg(err,false);
+  if(!date)return setFormMsg("أدخل التاريخ",false);
+  if(!boxId)return setFormMsg("اختر الصندوق",false);
+  if(!accRef)return setFormMsg("اختر الحساب",false);
+  if(!(amount>0))return setFormMsg("أدخل مبلغاً صحيحاً",false);
+  if(old&&old.posted)return setFormMsg("المستند مرحّل",false);
+  var box=boxById(boxId);
+  var doc=old||{id:uid(),posted:false,user:SESSION.name};
+  doc.no=old?old.no:"X-"+String(nextNo('expense')).padStart(5,"0");
+  doc.date=date;doc.boxId=boxId;doc.boxName=box?box.name:"";doc.accRef=accRef;
+  doc.amount=Math.round(amount*100)/100;doc.currency=v("x_cur")||"ريال يمني";doc.note=v("x_note");
+  if(!old)DB.expenses.push(doc);
+  dbSave();_editExp=doc.id;showScreen('expenses');loadExpense(doc.id);
+  setFormMsg("تم حفظ المصروف رقم "+doc.no+" وخفض رصيد الصندوق تلقائياً ✅",true);
+}
+function delExpense(){
+  if(!_editExp)return setFormMsg("حمّل المستند أولاً",false);
+  var d=getDoc('expenses',_editExp);
+  var err=guardDate(d.date,d.posted,'expense');
+  if(err)return setFormMsg(err,false);
+  if(!confirm("تأكيد الحذف؟"))return;
+  DB.expenses.splice(DB.expenses.indexOf(d),1);dbSave();_editExp=null;showScreen('expenses');toast("تم الحذف");
+}
+function postExpense(post){
+  if(!_editExp)return setFormMsg("حمّل المستند أولاً",false);
+  var d=getDoc('expenses',_editExp);
+  if(d.posted===post)return setFormMsg(post?"مرحّل مسبقاً":"غير مرحّل مسبقاً",false);
+  var err=guardDate(d.date,false,'expense');
+  if(err)return setFormMsg(err,false);
+  d.posted=post;if(post)d.postedBy=SESSION.name;
+  dbSave();showScreen('expenses');loadExpense(d.id);
+  toast(post?"تم الترحيل — المستند محمي":"تم فك الترحيل",true);
+}
+</script>
+<script>
+/* ================= التنقيح النهائي للتوجيه (سندات/مبيعات) ================= */
+function saveDoc(k){if(k==='sales')return saveSale();return saveVoucher(k);}
+function delDoc(k){if(k==='sales')return delDocSales();return delVoucher(k);}
+function postDoc(k,p){if(k==='sales')return postDocSales(p);return postVoucher(k,p);}
+function newDoc(k){
+  if(k==='sales'){_editSales=null;showScreen('sales');toast("نموذج فاتورة جديد جاهز — املأ البيانات واحفظ");}
+  else{_edit[k]=null;showScreen(k);toast("نموذج جديد جاهز — املأ البيانات واحفظ");}
+}
+
+/* ================= الرئيسية ================= */
+function vDashboard(){
+  var totalCash=0;DB.boxes.forEach(function(b){totalCash+=boxBalance(b.id)});
+  var receivable=0;DB.customers.forEach(function(c){receivable+=Math.max(custBalance(c.id),0)});
+  var t=todayStr(),dS=0,dR=0,dP=0,dX=0;
+  DB.sales.forEach(function(s){if(s.date===t)dS+=s.total});
+  DB.receipts.forEach(function(r){if(r.date===t)dR+=r.amount});
+  DB.payments.forEach(function(p){if(p.date===t)dP+=p.amount});
+  DB.expenses.forEach(function(x){if(x.date===t)dX+=x.amount});
+  var h='<div class="kpis">'+
+  '<div class="kpi"><span>أرصدة الصناديق</span><b>'+fmt(totalCash)+'</b></div>'+
+  '<div class="kpi gold"><span>مبيعات اليوم</span><b>'+fmt(dS)+'</b></div>'+
+  '<div class="kpi"><span>مقبوضات اليوم</span><b>'+fmt(dR)+'</b></div>'+
+  '<div class="kpi red"><span>مصروفات ومدفوعات اليوم</span><b>'+fmt(dP+dX)+'</b></div>'+
+  '<div class="kpi"><span>مديونيات العملاء</span><b>'+fmt(receivable)+'</b></div></div>';
+  h+='<div class="card"><h3>العمليات السريعة</h3><div class="grid">'+
+  '<button class="btn ghost" onclick="showScreen(\'receipt\')">🧾 سند قبض</button>'+
+  '<button class="btn ghost" onclick="showScreen(\'payment\')">💸 سند صرف</button>'+
+  '<button class="btn ghost" onclick="showScreen(\'sales\')">🚚 فاتورة مبيعات</button>'+
+  '<button class="btn ghost" onclick="showScreen(\'expenses\')">🧮 مصروف</button>'+
+  '<button class="btn ghost" onclick="showScreen(\'reports\')">📈 التقارير</button>'+
+  '<button class="btn ghost" onclick="showScreen(\'backup\')">💾 نسخة احتياطية</button></div></div>';
+  var recent=DB.receipts.map(function(d){d._t='سند قبض';return d})
+    .concat(DB.payments.map(function(d){d._t='سند صرف';return d}))
+    .concat(DB.sales.map(function(d){d._t='فاتورة مبيعات';return d}))
+    .concat(DB.expenses.map(function(d){d._t='مصروف';return d}));
+  recent.sort(function(a,b){return (b.date+(b.no||'')).localeCompare(a.date+(a.no||''))});
+  h+='<div class="card"><h3>أحدث المستندات</h3>';
+  if(!recent.length)h+='<div class="empty">لا توجد مستندات بعد — النظام فارغ وجاهز للإدخال</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>النوع</th><th>الرقم</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th></tr>';
+    recent.slice(0,8).forEach(function(d){h+='<tr><td>'+esc(d._t)+'</td><td>'+esc(d.no)+'</td><td>'+esc(d.date)+'</td><td>'+fmt(d.amount!=null?d.amount:d.total)+'</td><td>'+postedBadge(d)+'</td></tr>';});
+    h+='</table></div>';}
+  return h+'</div>';
+}
+
+/* ================= التقارير ================= */
+function dailyMovements(date,boxId){
+  var rows=[];
+  DB.sales.forEach(function(s){if(s.date===date&&s.boxId===boxId&&s.cash==="نقدي")rows.push({date:s.date,type:"فاتورة مبيعات (نقدي)",ref:s.no,note:"بيع "+SETTINGS.ITEM_NAME+" للعميل: "+(s.customerName||"نقدي"),inAmt:s.total,outAmt:0})});
+  DB.receipts.forEach(function(r){if(r.date===date&&r.boxId===boxId)rows.push({date:r.date,type:"سند قبض",ref:r.no,note:accRefName(r.accRef)+(r.note?" — "+r.note:""),inAmt:r.amount,outAmt:0})});
+  DB.payments.forEach(function(p){if(p.date===date&&p.boxId===boxId)rows.push({date:p.date,type:"سند صرف",ref:p.no,note:accRefName(p.accRef)+(p.note?" — "+p.note:""),inAmt:0,outAmt:p.amount})});
+  DB.expenses.forEach(function(x){if(x.date===date&&x.boxId===boxId)rows.push({date:x.date,type:"مصروف",ref:x.no,note:accRefName(x.accRef)+(x.note?" — "+x.note:""),inAmt:0,outAmt:x.amount})});
+  rows.sort(function(a,b){return (a.ref||'').localeCompare(b.ref||'')});
+  return rows;
+}
+function dayOpening(boxId,date){
+  var d=new Date(date);d.setDate(d.getDate()-1);
+  var prev=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  return boxBalance(boxId,prev);
+}
+function reportsScreen(){
+  var h='<div class="card"><h3>حركة الصندوق اليومية</h3>'+
+  '<div class="grid"><div class="field"><label>التاريخ</label><input id="r_date" type="date" value="'+todayStr()+'" onchange="renderDaily()"></div>'+
+  '<div class="field"><label>الصندوق</label><select id="r_box" onchange="renderDaily()">'+boxOptions()+'</select></div></div>'+
+  '<div id="dailyOut"></div></div>';
+  h+='<div class="card"><h3>تقرير المبيعات</h3>'+
+  '<div class="grid"><div class="field"><label>من</label><input id="rs_from" type="date"></div>'+
+  '<div class="field"><label>إلى</label><input id="rs_to" type="date"></div></div>'+
+  '<button class="btn" onclick="renderSalesRep()">عرض</button> <button class="btn gold" onclick="printSalesReport()">🖨️ طباعة</button>'+
+  '<div id="salesRepOut" style="margin-top:8px"></div></div>';
+  h+='<div class="card"><h3>تقرير المصاريف</h3>'+
+  '<div class="grid"><div class="field"><label>من</label><input id="rx_from" type="date"></div>'+
+  '<div class="field"><label>إلى</label><input id="rx_to" type="date"></div></div>'+
+  '<button class="btn" onclick="renderExpRep()">عرض</button> <button class="btn gold" onclick="printExpensesReport()">🖨️ طباعة</button>'+
+  '<div id="expRepOut" style="margin-top:8px"></div></div>';
+  return h;
+}
+function renderDaily(){
+  var date=v("r_date"),boxId=v("r_box"),out=document.getElementById("dailyOut");
+  if(!boxId){out.innerHTML='<div class="empty">اختر الصندوق لعرض الحركة</div>';return;}
+  var rows=dailyMovements(date,boxId);
+  var open=dayOpening(boxId,date),sIn=0,sOut=0;
+  rows.forEach(function(r){sIn+=r.inAmt;sOut+=r.outAmt});
+  var remain=open+sIn-sOut;
+  var h='<div class="kpis">'+
+  '<div class="kpi"><span>رصيد افتتاحي</span><b>'+fmt(open)+'</b></div>'+
+  '<div class="kpi gold"><span>المبيعات (نقدي)</span><b>'+fmt(rows.filter(function(r){return r.type.indexOf('مبيعات')>=0}).reduce(function(a,r){return a+r.inAmt},0))+'</b></div>'+
+  '<div class="kpi"><span>القبض</span><b>'+fmt(rows.filter(function(r){return r.type==='سند قبض'}).reduce(function(a,r){return a+r.inAmt},0))+'</b></div>'+
+  '<div class="kpi red"><span>الصرف والمصاريف</span><b>'+fmt(sOut)+'</b></div>'+
+  '<div class="kpi"><span>الباقي في الصندوق</span><b>'+fmt(remain)+'</b></div></div>';
+  if(!rows.length)h+='<div class="empty">لا توجد حركات في هذا اليوم</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>التاريخ</th><th>نوع الحركة</th><th>رقم المستند</th><th>البيان</th><th>وارد (+)</th><th>صادر (-)</th></tr>';
+    rows.forEach(function(r){h+='<tr><td>'+esc(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.ref)+'</td><td class="l">'+esc(r.note)+'</td><td>'+(r.inAmt?fmt(r.inAmt):'—')+'</td><td>'+(r.outAmt?fmt(r.outAmt):'—')+'</td></tr>';});
+    h+='<tr><td colspan="4"><b>الإجمالي</b></td><td><b>'+fmt(sIn)+'</b></td><td><b>'+fmt(sOut)+'</b></td></tr></table></div>';}
+  h+='<br><button class="btn gold" onclick="printDailyCash()">🖨️ طباعة كشف حركة الصندوق</button>';
+  out.innerHTML=h;
+}
+function inRange(d,from,to){return (!from||d>=from)&&(!to||d<=to);}
+function renderSalesRep(){
+  var f=v("rs_from"),t=v("rs_to"),sum=0,sumQ=0;
+  var l=DB.sales.filter(function(s){return inRange(s.date,f,t)});
+  l.sort(function(a,b){return a.date.localeCompare(b.date)});
+  if(!l.length)return document.getElementById("salesRepOut").innerHTML='<div class="empty">لا توجد مبيعات في الفترة</div>';
+  var h='<div style="overflow-x:auto"><table class="tbl"><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th></tr>';
+  l.forEach(function(s){sum+=s.total;sumQ+=s.qty;h+='<tr><td>'+esc(s.no)+'</td><td>'+esc(s.date)+'</td><td>'+esc(s.customerName)+'</td><td>'+esc(s.cash)+'</td><td>'+esc(s.itemName)+'</td><td>'+fmt(s.qty)+'</td><td>'+fmt(s.total)+'</td></tr>';});
+  h+='<tr><td colspan="5"><b>الإجمالي</b></td><td><b>'+fmt(sumQ)+'</b></td><td><b>'+fmt(sum)+'</b></td></tr></table></div>';
+  document.getElementById("salesRepOut").innerHTML=h;
+}
+function renderExpRep(){
+  var f=v("rx_from"),t=v("rx_to"),sum=0;
+  var l=DB.expenses.filter(function(x){return inRange(x.date,f,t)});
+  l.sort(function(a,b){return a.date.localeCompare(b.date)});
+  if(!l.length)return document.getElementById("expRepOut").innerHTML='<div class="empty">لا توجد مصاريف في الفترة</div>';
+  var byAcc={};l.forEach(function(x){var k=accRefName(x.accRef);byAcc[k]=(byAcc[k]||0)+x.amount;sum+=x.amount});
+  var h='<div style="overflow-x:auto"><table class="tbl"><tr><th>الرقم</th><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>المبلغ</th></tr>';
+  l.forEach(function(x){h+='<tr><td>'+esc(x.no)+'</td><td>'+esc(x.date)+'</td><td>'+esc(accRefName(x.accRef))+'</td><td class="l">'+esc(x.note)+'</td><td>'+fmt(x.amount)+'</td></tr>';});
+  h+='<tr><td colspan="4"><b>إجمالي المصاريف</b></td><td><b>'+fmt(sum)+'</b></td></tr></table></div>';
+  h+='<p style="font-size:13px;margin-top:6px">حسب البند: '+Object.keys(byAcc).map(function(k){return esc(k)+': '+fmt(byAcc[k])}).join(' | ')+'</p>';
+  document.getElementById("expRepOut").innerHTML=h;
+}
+
+/* ================= الإقفالات ================= */
+function periodsScreen(){
+  var h='<div class="card"><h3>إقفال فترة (شهر / سنة)</h3>'+
+  '<div class="msg" style="background:#fff8e8;color:#7a5b00">بعد الإقفال: لا يمكن إضافة أو تعديل أو حذف أي مستند داخل الفترة المقفولة، ولا تُفتح الفترة إلا بعد إلغاء الإقفال يدوياً من هنا.</div>'+
+  '<div class="grid"><div class="field"><label>الشهر (مثال: 2026-01) أو السنة (2026)</label><input id="pd_key" placeholder="2026-01 أو 2026"></div>'+
+  '<div class="field"><label>نوع الإقفال</label><select id="pd_type"><option value="monthly">إقفال شهري</option><option value="yearly">إقفال سنوي</option></select></div></div>'+
+  '<button class="btn" onclick="closePeriod()">🔐 إقفال الفترة</button></div>';
+  h+='<div class="card"><h3>الفترات المقفولة</h3>';
+  if(!closedPeriods().length)h+='<div class="empty">لا توجد فترات مقفولة</div>';
+  else{h+='<div style="overflow-x:auto"><table class="tbl"><tr><th>الفترة</th><th>النوع</th><th>تاريخ الإقفال</th><th>بواسطة</th><th>إلغاء الإقفال</th></tr>';
+    closedPeriods().forEach(function(p){h+='<tr><td>'+esc(p.key)+'</td><td>'+(p.yearly?'سنوي':'شهري')+'</td><td>'+esc(p.at)+'</td><td>'+esc(p.by)+'</td><td class="act"><button onclick="openPeriod(\''+p.key+'\')">🔓 فك الإقفال</button></td></tr>';});
+    h+='</table></div>';}
+  return h+'</div>';
+}
+function closePeriod(){
+  var k=v("pd_key").trim(),type=v("pd_type");
+  if(type==='monthly'&&!/^\d{4}-\d{2}$/.test(k))return toast("أدخل شهراً بصيغة 2026-01",false);
+  if(type==='yearly'&&!/^\d{4}$/.test(k))return toast("أدخل سنة بصيغة 2026",false);
+  if(closedPeriods().some(function(p){return p.key===k}))return toast("الفترة مقفولة مسبقاً",false);
+  if(!confirm("تأكيد إقفال الفترة "+k+"؟ لن يكون ممكناً التعديل عليها بعدها إلا بعد فك الإقفال."))return;
+  DB.periods.push({key:k,yearly:type==='yearly',at:todayStr(),by:SESSION.name});
+  dbSave();showScreen('periods');toast("تم إقفال الفترة "+k,true);
+}
+function openPeriod(k){
+  if(!confirm("تأكيد فك إقفال الفترة "+k+"؟"))return;
+  DB.periods=DB.periods.filter(function(p){return p.key!==k});
+  dbSave();showScreen('periods');toast("تم فك الإقفال");
+}
+
+/* ================= المستخدمين ================= */
+function usersScreen(){
+  var h='<div class="card"><h3>إضافة مستخدم / موظف</h3>'+
+  '<div class="grid"><div class="field"><label>اسم المستخدم</label><input id="us_user"></div>'+
+  '<div class="field"><label>الاسم</label><input id="us_name"></div>'+
+  '<div class="field"><label>كلمة السر</label><input id="us_pass" type="password"></div>'+
+  '<div class="field"><label>الصلاحية</label><select id="us_role"><option value="employee">موظف</option><option value="admin">مدير</option></select></div></div>'+
+  '<button class="btn" onclick="addUser()">💾 حفظ</button><div id="usMsg"></div></div>';
+  h+='<div class="card"><h3>المستخدمون</h3><div style="overflow-x:auto"><table class="tbl"><tr><th>الاسم</th><th>المستخدم</th><th>الصلاحية</th><th>الحالة</th><th>عمليات</th></tr>';
+  DB.users.forEach(function(u){h+='<tr><td>'+esc(u.name)+'</td><td>'+esc(u.username)+'</td><td>'+(u.role==='admin'?'مدير':'موظف')+'</td><td>'+(u.active!==false?'نشط':'موقوف')+'</td>'+
+  '<td class="act"><button onclick="resetPass(\''+u.id+'\')">🔑</button> <button onclick="toggleUser(\''+u.id+'\')">'+(u.active!==false?'⛔':'✅')+'</button>'+(u.role!=='admin'?' <button onclick="delUser(\''+u.id+'\')">🗑️</button>':'')+'</td></tr>';});
+  return h+'</table></div></div>';
+}
+function addUser(){
+  var u=v("us_user").trim();if(!u)return setMsg("usMsg","أدخل اسم المستخدم",false);
+  if(DB.users.some(function(x){return x.username.toLowerCase()===u.toLowerCase()}))return setMsg("usMsg","اسم المستخدم موجود مسبقاً",false);
+  if(!v("us_pass"))return setMsg("usMsg","أدخل كلمة السر",false);
+  DB.users.push({id:uid(),username:u,name:v("us_name").trim()||u,pass:hashPass(v("us_pass")),role:v("us_role"),active:true});
+  dbSave();showScreen('users');toast("تم حفظ المستخدم",true);
+}
+function resetPass(id){
+  var p=prompt("كلمة السر الجديدة:");if(!p)return;
+  var usr=DB.users.find(function(x){return x.id===id});if(!usr)return;
+  usr.pass=hashPass(p);dbSave();toast("تم تغيير كلمة السر",true);
+}
+function toggleUser(id){
+  var usr=DB.users.find(function(x){return x.id===id});if(!usr)return;
+  if(usr.username===SESSION.username)return toast("لا يمكن إيقاف حسابك الحالي",false);
+  usr.active=usr.active===false;dbSave();showScreen('users');
+}
+function delUser(id){
+  var usr=DB.users.find(function(x){return x.id===id});if(!usr)return;
+  if(usr.role==='admin')return toast("لا يمكن حذف مدير",false);
+  if(!confirm("تأكيد حذف المستخدم؟"))return;
+  DB.users=DB.users.filter(function(x){return x.id!==id});dbSave();showScreen('users');
+}
+
+/* ================= النسخ الاحتياطي ================= */
+function backupScreen(){
+  return '<div class="card"><h3>النسخ الاحتياطي والاستعادة</h3>'+
+  '<div class="msg" style="background:#f0f6f4;color:var(--g1)">تُحفظ بياناتك تلقائياً على هذا الجهاز (LocalStorage + IndexedDB). صدّر نسخة احتياطية دورياً واحتفظ بها في مكان آمن.</div>'+
+  '<button class="btn primary" onclick="doExport()">⬇️ تصدير نسخة احتياطية كاملة (ملف)</button><br><br>'+
+  '<div class="field"><label>استعادة من ملف نسخة احتياطية</label><input type="file" id="impFile" accept=".json,application/json"></div>'+
+  '<button class="btn" onclick="doImport()">⬆️ استعادة النسخة الاحتياطية</button>'+
+  '<div id="bkMsg"></div></div>';
+}
+function doExport(){
+  var payload={app:"swa-gaith-daily-movement",ver:1,at:new Date().toISOString(),data:DB};
+  var blob=new Blob([JSON.stringify(payload,null,1)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="نسخة-احتياطية-سماء-الغيث-"+todayStr()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("تم تصدير النسخة الاحتياطية",true);
+}
+function doImport(){
+  var f=document.getElementById("impFile").files[0];
+  if(!f)return setMsg("bkMsg","اختر ملف النسخة الاحتياطية أولاً",false);
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var p=JSON.parse(rd.result);
+      var d=p&&p.data?p.data:p;
+      if(!d.users||!d.counters)throw 0;
+      if(!confirm("الاستعادة ستستبدل جميع البيانات الحالية. متابعة؟"))return;
+      for(var k in DB){if(d[k]!==undefined)DB[k]=d[k];}
+      dbSave();toast("تمت الاستعادة بنجاح — سيتم تحديث النظام",true);
+      setTimeout(function(){location.reload()},1200);
+    }catch(e){setMsg("bkMsg","ملف النسخة الاحتياطية غير صالح",false);}
+  };
+  rd.readAsText(f);
+}
+</script>
+<script>
+/* ================= الطباعة — مطابقة ترويسة النماذج الرسمية ================= */
+function letterhead(docTitle,copyTag){
+  return '<div class="lh"><div class="en"><b>'+SETTINGS.STATION_EN+'</b><br>Phone: '+SETTINGS.PHONES+'</div><div class="ar">'+SETTINGS.STATION+'<br>'+SETTINGS.ADDR+'</div></div>'+
+  '<div class="title">'+docTitle+(copyTag?'<span class="copyTag">'+esc(copyTag)+'</span>':'')+'</div>';
+}
+function docFoot(kind){
+  var names={receipt:"سند قبض",payment:"سند صرف",sale:"فاتورة مبيعات",daily:"كشف حركة الصندوق اليومية",cust:"كشف حساب عميل",sup:"كشف حساب مورد",exp:"سند مصروف",salesrep:"تقرير المبيعات",exprep:"تقرير المصاريف"};
+  return '<div class="foot"><span>نظام الحركة اليومية لمحطة سماء الغيث — '+(names[kind]||'')+'</span><span style="direction:ltr">Page</span></div>';
+}
+function linesTable(headers,rows,blank){
+  var h='<table class="lines"><tr>'+headers.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>';
+  (rows&&rows.length?rows:[]).forEach(function(r){h+='<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'});
+  if(blank)for(var i=0;i<blank;i++)h+='<tr>'+headers.map(function(){return '<td>&nbsp;</td>'}).join('')+'</tr>';
+  return h+'</table>';
+}
+function printDoc(html){document.getElementById("printArea").innerHTML=html;setTimeout(function(){window.print();},60);}
+function printVoucher(kind,copyTag){
+  var isR=kind==='receipt';
+  var d=currentDoc(kind);
+  if(!d)return toast("حمّل السند المراد طباعته أولاً",false);
+  var h='<div class="doc">'+letterhead(isR?"سند قبض":"سند صرف",copyTag||v("copyType"))+
+  '<table class="fields"><tr><td>رقم السند: <b>'+esc(d.no)+'</b></td><td>الصندوق: <b>'+esc(d.boxName)+'</b></td><td>التاريخ: <b>'+esc(d.date)+'</b></td></tr>'+
+  '<tr><td colspan="3">'+(isR?'يقيد إلى حساب:':'يقيد على حساب:')+' <b>'+esc(accRefName(d.accRef))+'</b></td></tr></table>'+
+  linesTable(["رقم الحساب","اسم الحساب","المبلغ","العملة","البيان"],[[
+    esc(d.accRef?d.accRef.split(":")[1].slice(0,6).toUpperCase():"—"),esc(accRefName(d.accRef)),fmt(d.amount),esc(d.currency),esc(d.note)]],3)+
+  '<div class="totrow"><div class="t">الإجمالي: <b>'+fmt(d.amount)+'</b></div><div class="t">فقط: '+tafqeet(d.amount)+'</div></div>'+
+  '<div class="only">اسم المستخدم: '+esc(d.user||SESSION.name)+'</div>'+
+  '<div class="signs">'+(isR?
+    '<div class="s"><div class="line"></div>توقيع المستلم</div><div class="s"><div class="line"></div>توقيع الصندوق</div>':
+    '<div class="s"><div class="line"></div>توقيع المستلم</div><div class="s"><div class="line"></div>توقيع الصندوق</div>')+
+  '</div>'+docFoot(kind)+'</div>';
+  printDoc(h);
+}
+function printSale(copyTag){
+  var d=currentDoc('sales');
+  if(!d)return toast("حمّل الفاتورة المراد طباعتها أولاً",false);
+  var h='<div class="doc">'+letterhead("فاتورة مبيعات مياه",copyTag||v("copyType"))+
+  '<table class="fields"><tr><td>رقم الفاتورة: <b>'+esc(d.no)+'</b></td><td>العميل / الحساب: <b>'+esc(d.customerName)+'</b></td><td>نوع البيع: <b>'+esc(d.cash)+'</b></td><td>التاريخ: <b>'+esc(d.date)+'</b></td></tr>'+
+  '<tr><td colspan="2">الصندوق: <b>'+esc(d.boxName)+'</b></td><td colspan="2">مورد إنتاج مياه: <b>'+esc(d.supplierName)+'</b></td></tr></table>'+
+  linesTable(["رقم الصنف","اسم الصنف","الكمية المباعة","سعر الوحدة","الإجمالي"],[[
+    esc(d.itemCode),esc(d.itemName),fmt(d.qty),fmt(d.price),fmt(d.total)]],3)+
+  '<div class="totrow"><div class="t">الكمية الخارجة من مورد إنتاج المياه: <b>'+fmt(d.qty)+'</b></div><div class="t">إجمالي الفاتورة: <b>'+fmt(d.total)+'</b></div><div class="t">فقط: '+tafqeet(d.total)+'</div></div>'+
+  '<div class="only">اسم المستخدم: '+esc(d.user||SESSION.name)+'</div>'+
+  '<div class="signs"><div class="s"><div class="line"></div>توقيع المستلم</div><div class="s"><div class="line"></div>توقيع الصندوق</div></div>'+
+  docFoot('sale')+'</div>';
+  printDoc(h);
+}
+function printDailyCash(){
+  var date=v("r_date"),boxId=v("r_box");
+  if(!boxId)return toast("اختر الصندوق أولاً",false);
+  var rows=dailyMovements(date,boxId);
+  var open=dayOpening(boxId,date),sIn=0,sOut=0;
+  rows.forEach(function(r){sIn+=r.inAmt;sOut+=r.outAmt});
+  var box=boxById(boxId);
+  var h='<div class="doc">'+letterhead("حركة الصندوق اليومية")+
+  '<table class="fields"><tr><td>التاريخ: <b>'+esc(date)+'</b></td><td>الصندوق: <b>'+esc(box?box.name:"")+'</b></td></tr></table>'+
+  '<table class="fields"><tr><td>رصيد افتتاحي: <b>'+fmt(open)+'</b></td><td>المبيعات: <b>'+fmt(rows.filter(function(r){return r.type.indexOf('مبيعات')>=0}).reduce(function(a,r){return a+r.inAmt},0))+'</b></td><td>القبض: <b>'+fmt(rows.filter(function(r){return r.type==='سند قبض'}).reduce(function(a,r){return a+r.inAmt},0))+'</b></td><td>الصرف والمصاريف: <b>'+fmt(sOut)+'</b></td><td>الباقي في الصندوق: <b>'+fmt(open+sIn-sOut)+'</b></td></tr></table>'+
+  linesTable(["التاريخ","نوع الحركة","رقم المستند","البيان","وارد (+)","صادر (-)"],
+    rows.map(function(r){return [esc(r.date),esc(r.type),esc(r.ref),esc(r.note),(r.inAmt?fmt(r.inAmt):'—'),(r.outAmt?fmt(r.outAmt):'—')]}),4)+
+  '<div class="totrow"><div class="t">إجمالي الوارد: <b>'+fmt(sIn)+'</b></div><div class="t">إجمالي الصادر: <b>'+fmt(sOut)+'</b></div><div class="t">المتبقي: <b>'+fmt(open+sIn-sOut)+'</b></div></div>'+
+  '<div class="signs"><div class="s"><div class="line"></div>توقيع أمين الصندوق</div><div class="s"><div class="line"></div>توقيع المحاسب</div><div class="s"><div class="line"></div>توقيع المدير العام</div></div>'+
+  docFoot('daily')+'</div>';
+  printDoc(h);
+}
+function printCustomerStmt(id){
+  var c=custById(id),rows=custStmtRows(id,v("st_from"),v("st_to"));
+  var h='<div class="doc">'+letterhead("كشف حساب عميل")+
+  '<table class="fields"><tr><td>العميل: <b>'+esc(c.name)+'</b></td><td>الهاتف: <b>'+esc(c.phone||'—')+'</b></td><td>التاريخ: <b>'+todayStr()+'</b></td></tr></table>'+
+  linesTable(["التاريخ","البيان","مدين (عليه)","دائن (له)","الرصيد"],
+    rows.map(function(r){return [esc(r.date),esc(r.desc),(r.d?fmt(r.d):'—'),(r.c?fmt(r.c):'—'),fmt(r.bal)]}),4)+
+  '<div class="totrow"><div class="t">الرصيد النهائي: <b>'+fmt(rows.length?rows[rows.length-1].bal:0)+'</b></div></div>'+
+  '<div class="signs"><div class="s"><div class="line"></div>توقيع المحاسب</div><div class="s"><div class="line"></div>توقيع العميل</div></div>'+
+  docFoot('cust')+'</div>';
+  printDoc(h);
+}
+function printSupplierStmt(id){
+  var s=supById(id),rows=supStmtRows(id,v("st_from"),v("st_to"));
+  var h='<div class="doc">'+letterhead("كشف حساب مورد")+
+  '<table class="fields"><tr><td>المورد: <b>'+esc(s.name)+'</b></td><td>الهاتف: <b>'+esc(s.phone||'—')+'</b></td><td>التاريخ: <b>'+todayStr()+'</b></td></tr></table>'+
+  linesTable(["التاريخ","البيان","مدين","دائن","الرصيد"],
+    rows.map(function(r){return [esc(r.date),esc(r.desc),(r.d?fmt(r.d):'—'),(r.c?fmt(r.c):'—'),fmt(r.bal)]}),4)+
+  '<div class="totrow"><div class="t">الرصيد النهائي: <b>'+fmt(rows.length?rows[rows.length-1].bal:0)+'</b></div></div>'+
+  '<div class="signs"><div class="s"><div class="line"></div>توقيع المحاسب</div><div class="s"><div class="line"></div>توقيع المورد</div></div>'+
+  docFoot('sup')+'</div>';
+  printDoc(h);
+}
+function printSalesReport(){
+  var f=v("rs_from"),t=v("rs_to"),sum=0,sumQ=0;
+  var l=DB.sales.filter(function(s){return inRange(s.date,f,t)});
+  l.sort(function(a,b){return a.date.localeCompare(b.date)});
+  if(!l.length)return toast("لا توجد مبيعات في الفترة",false);
+  l.forEach(function(s){sum+=s.total;sumQ+=s.qty});
+  var h='<div class="doc">'+letterhead("تقرير المبيعات")+
+  '<table class="fields"><tr><td>من: <b>'+esc(f||'—')+'</b></td><td>إلى: <b>'+esc(t||'—')+'</b></td><td>تاريخ الطباعة: <b>'+todayStr()+'</b></td></tr></table>'+
+  linesTable(["الرقم","التاريخ","العميل","النوع","الصنف","الكمية","الإجمالي"],
+    l.map(function(s){return [esc(s.no),esc(s.date),esc(s.customerName),esc(s.cash),esc(s.itemName),fmt(s.qty),fmt(s.total)]}))+
+  '<div class="totrow"><div class="t">إجمالي الكميات: <b>'+fmt(sumQ)+'</b></div><div class="t">إجمالي المبيعات: <b>'+fmt(sum)+'</b></div></div>'+
+  '<div class="signs"><div class="s"><div class="line"></div>توقيع المحاسب</div><div class="s"><div class="line"></div>توقيع المدير العام</div></div>'+
+  docFoot('salesrep')+'</div>';
+  printDoc(h);
+}
+function printExpensesReport(){
+  var f=v("rx_from"),t=v("rx_to"),sum=0;
+  var l=DB.expenses.filter(function(x){return inRange(x.date,f,t)});
+  l.sort(function(a,b){return a.date.localeCompare(b.date)});
+  if(!l.length)return toast("لا توجد مصاريف في الفترة",false);
+  l.forEach(function(x){sum+=x.amount});
+  var h='<div class="doc">'+letterhead("تقرير المصاريف")+
+  '<table class="fields"><tr><td>من: <b>'+esc(f||'—')+'</b></td><td>إلى: <b>'+esc(t||'—')+'</b></td><td>تاريخ الطباعة: <b>'+todayStr()+'</b></td></tr></table>'+
+  linesTable(["الرقم","التاريخ","الحساب","البيان","المبلغ"],
+    l.map(function(x){return [esc(x.no),esc(x.date),esc(accRefName(x.accRef)),esc(x.note),fmt(x.amount)]}))+
+  '<div class="totrow"><div class="t">إجمالي المصاريف: <b>'+fmt(sum)+'</b></div></div>'+
+  '<div class="signs"><div class="s"><div class="line"></div>توقيع المحاسب</div><div class="s"><div class="line"></div>توقيع المدير العام</div></div>'+
+  docFoot('exprep')+'</div>';
+  printDoc(h);
+}
+function printExpense(copyTag){
+  var d=currentDoc('expenses');
+  if(!d)return toast("حمّل المستند أولاً",false);
+  var h='<div class="doc">'+letterhead("سند مصروف",copyTag||"أصل")+
+  '<table class="fields"><tr><td>رقم المستند: <b>'+esc(d.no)+'</b></td><td>الصندوق: <b>'+esc(d.boxName)+'</b></td><td>التاريخ: <b>'+esc(d.date)+'</b></td></tr></table>'+
+  linesTable(["اسم الحساب","المبلغ","العملة","البيان"],[[esc(accRefName(d.accRef)),fmt(d.amount),esc(d.currency),esc(d.note)]],3)+
+  '<div class="totrow"><div class="t">الإجمالي: <b>'+fmt(d.amount)+'</b></div><div class="t">فقط: '+tafqeet(d.amount)+'</div></div>'+
+  '<div class="signs"><div class="s"><div class="line"></div>توقيع المستلم</div><div class="s"><div class="line"></div>توقيع الصندوق</div></div>'+
+  docFoot('exp')+'</div>';
+  printDoc(h);
+}
+</script>
+<script>
+/* ================= الطباعة الموحدة ================= */
+function printCurrent(kind){
+  if(kind==='sales')return printSale();
+  if(kind==='expenses')return printExpense();
+  return printVoucher(kind);
+}
+
+/* ================= الأيقونات والـ Manifest ================= */
+function makeIcon(size){
+  var c=document.createElement("canvas");c.width=c.height=size;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,size,size);g.addColorStop(0,"#0d4d3d");g.addColorStop(1,"#1a8f6e");
+  x.fillStyle=g;x.fillRect(0,0,size,size);
+  x.fillStyle="rgba(255,255,255,.10)";
+  x.beginPath();x.arc(size*.5,size*.42,size*.30,0,7);x.fill();
+  x.fillStyle="#fff";
+  x.beginPath();
+  x.moveTo(size*.5,size*.16);
+  x.bezierCurveTo(size*.74,size*.48,size*.72,size*.66,size*.5,size*.78);
+  x.bezierCurveTo(size*.28,size*.66,size*.26,size*.48,size*.5,size*.16);
+  x.fill();
+  x.fillStyle="#0d4d3d";
+  x.font="bold "+Math.round(size*.26)+"px Tahoma,Arial";
+  x.textAlign="center";x.textBaseline="middle";
+  x.fillText("غ",size*.5,size*.50);
+  return c.toDataURL("image/png");
+}
+function ensureManifest(){
+  try{
+    var i192=makeIcon(192),i512=makeIcon(512);
+    var fav=document.getElementById("iconFav");if(fav)fav.href=i192;
+    var ap=document.getElementById("iconApple");if(ap)ap.href=i192;
+    var man={
+      name:"نظام الحركة اليومية لمحطة سماء الغيث",
+      short_name:"حركة سماء الغيث",
+      description:"نظام محاسبي وحركة يومية لمحطة سماء الغيث للمياه الصحيه — يعمل بدون إنترنت",
+      lang:"ar",dir:"rtl",
+      start_url:".",scope:".",
+      display:"standalone",orientation:"any",
+      background_color:"#0d4d3d",theme_color:"#0d4d3d",
+      icons:[
+        {src:i192,sizes:"192x192",type:"image/png",purpose:"any maskable"},
+        {src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}
+      ]
+    };
+    var mLink=document.getElementById("manifestLink");
+    if(mLink)mLink.href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(man));
+  }catch(e){}
+}
+function registerSW(){
+  if(!("serviceWorker" in navigator))return;
+  if(location.protocol==="file:")return; // لا يوجد SW على file:// — يعمل التطبيق كاملاً بدونها
+  try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}
+}
+
+/* ================= التشغيل ================= */
+(function boot(){
+  dbLoad();
+  var s=null;
+  try{s=JSON.parse(localStorage.getItem(LS_SESSION));}catch(e){}
+  if(s&&s.username){SESSION=s;enterApp();return;}
+  if(DB.users.length){document.getElementById("loginBox").classList.remove("hidden");}
+  else{document.getElementById("firstRunBox").classList.remove("hidden");}
+})();
+</script>
+</body>
+</html>
